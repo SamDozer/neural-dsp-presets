@@ -47,3 +47,7 @@ python tools/download_presets.py 31 nolly_presets
 ```
 
 See [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md) for how the detection works and how accurate it is, and [`THIRD_PARTY.md`](THIRD_PARTY.md) for other sources.
+
+## License
+
+The tools and docs in this repo are MIT licensed (see [`LICENSE`](LICENSE)). The presets are not: they belong to their authors, as listed in [`THIRD_PARTY.md`](THIRD_PARTY.md).
