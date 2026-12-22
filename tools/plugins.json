@@ -1,0 +1,945 @@
+{
+ "rabea": {
+  "manual": "https://neuraldsp.com/manual/archetype-rabea-x",
+  "formats": {
+   "rabea-x": {}
+  },
+  "amps": ["clean", "crunch", "lead"],
+  "gain_knobs": {
+   "clean": ["cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "crunch": ["crunchGain", "crunchAmpGain", "crunchVolume", "crunchAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {
+   "clean": ["cleanMidBoost", "cleanTrebleBoost"],
+   "crunch": ["crunchMidBoost", "crunchTrebleBoost"]
+  },
+  "drive_pedals": {
+   "overdrive": {
+    "on": "overdriveActive",
+    "amount": "overdriveDrive",
+    "level": "overdriveLevel",
+    "kind": "od"
+   },
+   "fuzz": {
+    "on": "fuzzActive",
+    "amount": "fuzzFuzz",
+    "level": "fuzzLevel",
+    "kind": "fuzz"
+   }
+  },
+  "effects": [
+   {
+    "name": "Aeons",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix"],
+    "length": [
+     {
+      "knob": "reverbDecay",
+      "unit": "rel"
+     }
+    ]
+   },
+   {
+    "name": "Atlas",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix"],
+    "length": []
+   },
+   {
+    "name": "Colossus",
+    "kind": "fuzz",
+    "on": ["fuzzActive"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "Chaos Bed",
+    "kind": "octaver",
+    "on": ["octaverActive"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "Overlord",
+    "kind": "synth",
+    "on": ["synthOsc1Active"],
+    "mix": ["synthMix"],
+    "length": []
+   }
+  ]
+ },
+ "misha": {
+  "manual": "https://neuraldsp.com/manual/archetype-misha-mansoor-x",
+  "formats": {
+   "misha-x": {}
+  },
+  "amps": ["clean", "rhythm", "lead"],
+  "gain_knobs": {
+   "clean": ["cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "rhythm": ["rhythmGain", "rhythmAmpGain", "rhythmVolume", "rhythmAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {
+   "clean": ["cleanBoost", "cleanVoice"]
+  },
+  "drive_pedals": {
+   "drive": {
+    "on": "driveActive",
+    "amount": "driveDrive",
+    "level": "driveVolume",
+    "kind": "od"
+   },
+   "dist": {
+    "on": "distActive",
+    "amount": "distMix",
+    "level": null,
+    "kind": "dist"
+   }
+  },
+  "effects": [
+   {
+    "name": "Reverb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix"],
+    "length": [
+     {
+      "knob": "reverbDecay",
+      "unit": "rel"
+     }
+    ]
+   },
+   {
+    "name": "Stereo Delay",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix"],
+    "length": []
+   },
+   {
+    "name": "Pre Delay",
+    "kind": "delay",
+    "on": ["preDelayActive"],
+    "mix": ["preDelayMix"],
+    "length": []
+   },
+   {
+    "name": "Modulation",
+    "kind": "modulation",
+    "on": ["modulationActive"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "Chaos",
+    "kind": "distortion",
+    "on": ["distActive"],
+    "mix": ["distMix"],
+    "length": []
+   },
+   {
+    "name": "Octaver",
+    "kind": "octaver",
+    "on": ["octaverActive"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "Glitch",
+    "kind": "glitch",
+    "on": ["glitchActive"],
+    "mix": ["glitchMix"],
+    "length": []
+   },
+   {
+    "name": "Laser",
+    "kind": "laser",
+    "on": ["laserActive"],
+    "mix": ["laserMix"],
+    "length": []
+   }
+  ]
+ },
+ "cory": {
+  "manual": "https://downloads.neuraldsp.com/file/archetype-cory-wong-x/Archetype%20Cory%20Wong%20X%20v1.0.0.pdf",
+  "formats": {
+   "cory-x": {},
+   "neural_dsp_cory_wong": {
+    "fxActive": ["The Wash", "Delay-y-y", "The 80s"],
+    "pedalsActive": ["Postal Service", "Wah"]
+   }
+  },
+  "amps": ["funk", "clean", "snob"],
+  "gain_knobs": {
+   "funk": ["amp1TubeSat", "funkTubeSat", "funkGain", "funkAmpGain", "funkVolume", "funkAmpVolume"],
+   "clean": ["amp2Volume", "cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "snob": ["amp3Volume", "snobGain", "snobAmpGain", "snobVolume", "snobAmpVolume"]
+  },
+  "switches": {
+   "snob": ["snobDrive", "amp3Drive", "snobBright"]
+  },
+  "drive_pedals": {
+   "bigRig": {
+    "on": "bigRigActive",
+    "amount": "bigRigDrive",
+    "level": "bigRigLevel",
+    "kind": "od"
+   },
+   "tuber": {
+    "on": "tuberActive",
+    "amount": "tuberDrive",
+    "level": "tuberLevel",
+    "kind": "od"
+   },
+   "pedal4": {
+    "on": "pedal4Active",
+    "amount": "pedal4Drive",
+    "level": "pedal4Level",
+    "kind": "od"
+   },
+   "pedal5": {
+    "on": "pedal5Active",
+    "amount": "pedal5Gain",
+    "level": "pedal5Level",
+    "kind": "od"
+   }
+  },
+  "effects": [
+   {
+    "name": "The Wash",
+    "kind": "reverb",
+    "on": ["washActive", "reverbActive"],
+    "mix": ["washMix", "reverbMix"],
+    "length": [
+     {
+      "knob": "washDecay",
+      "unit": "rel"
+     },
+     {
+      "knob": "reverbDecay",
+      "unit": "rel"
+     }
+    ]
+   },
+   {
+    "name": "Delay-y-y",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix"],
+    "length": []
+   },
+   {
+    "name": "The 80s",
+    "kind": "chorus",
+    "on": ["chorusActive"],
+    "mix": ["chorusMix"],
+    "length": []
+   },
+   {
+    "name": "Postal Service",
+    "kind": "envelope filter",
+    "on": ["postalActive", "pedal2Active"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "Wah",
+    "kind": "wah",
+    "on": ["wahSensitivity", "pedal1Active"],
+    "mix": [],
+    "length": []
+   }
+  ]
+ },
+ "mayer": {
+  "manual": "https://neuraldsp.com/manual/archetype-john-mayer-x",
+  "formats": {
+   "mayer": {}
+  },
+  "amps": ["vibroverb", "dumble", "twoRock", "threeInOne"],
+  "gain_knobs": {
+   "vibroverb": ["vibroverbGain", "vibroverbAmpGain", "vibroverbVolume", "vibroverbAmpVolume"],
+   "dumble": ["dumbleGain", "dumbleAmpGain", "dumbleVolume", "dumbleAmpVolume"],
+   "twoRock": ["twoRockGain", "twoRockAmpGain", "twoRockVolume", "twoRockAmpVolume"],
+   "threeInOne": ["threeInOneGain", "threeInOneAmpGain", "threeInOneVolume", "threeInOneAmpVolume"]
+  },
+  "switches": {
+   "vibroverb": ["vibroverbBright"],
+   "dumble": ["dumbleInputJack", "dumbleMidBoost", "dumbleBright"],
+   "twoRock": ["twoRockEQ", "twoRockBright"]
+  },
+  "drive_pedals": {
+   "overdrive": {
+    "on": "overdriveActive",
+    "amount": "overdriveGain",
+    "level": "overdriveLevel",
+    "kind": "od"
+   },
+   "centaur": {
+    "on": "centaurActive",
+    "amount": "centaurGain",
+    "level": "centaurLevel",
+    "kind": "od"
+   },
+   "katana": {
+    "on": "katanaActive",
+    "amount": "katanaOutput",
+    "level": null,
+    "kind": "boost",
+    "overdrive_mode": "katanaBoost"
+   }
+  },
+  "effects": [
+   {
+    "name": "Studio Verb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix"],
+    "length": [
+     {
+      "knob": "reverbDecay",
+      "unit": "s"
+     }
+    ]
+   },
+   {
+    "name": "Spring Reverb",
+    "kind": "spring reverb",
+    "on": ["springReverbActive"],
+    "mix": ["springReverbMix"],
+    "length": [
+     {
+      "knob": "springReverbDecay",
+      "unit": "s"
+     }
+    ]
+   },
+   {
+    "name": "Delay",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix"],
+    "length": []
+   },
+   {
+    "name": "Millipede Delay",
+    "kind": "slapback",
+    "on": ["aquapussActive"],
+    "mix": ["aquapussBlend"],
+    "length": []
+   },
+   {
+    "name": "Tremolo",
+    "kind": "tremolo",
+    "on": ["reverberatoActive"],
+    "mix": ["reverberatoIntensity"],
+    "length": []
+   },
+   {
+    "name": "Envelope filter",
+    "kind": "envelope filter",
+    "on": ["qTronActive"],
+    "mix": [],
+    "length": []
+   }
+  ]
+ },
+ "henson": {
+  "manual": "https://neuraldsp.com/manual/archetype-tim-henson-x",
+  "formats": {
+   "henson-x": {},
+   "neural_dsp_timhenson": {
+    "timeSectionActive": ["Reverb", "Delay", "Chorus"],
+    "pitchSectionActive": ["Multivoicer"]
+   }
+  },
+  "amps": ["acoustic", "rhythm", "lead"],
+  "gain_knobs": {
+   "acoustic": ["cleanAmpGain", "acousticGain", "acousticAmpGain", "acousticVolume", "acousticAmpVolume"],
+   "rhythm": ["rhythmGain", "rhythmAmpGain", "rhythmVolume", "rhythmAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {
+   "rhythm": ["rhythmChannel", "rhythmAmpChannel"]
+  },
+  "drive_pedals": {
+   "overdrive": {
+    "on": "overdriveActive",
+    "amount": "overdriveDrive",
+    "level": "overdriveLevel",
+    "kind": "od"
+   },
+   "boost": {
+    "on": "boostActive",
+    "amount": "boostGain",
+    "level": "boostLevel",
+    "kind": "boost"
+   },
+   "drive1": {
+    "on": "drive1Active",
+    "amount": "drive1Drive",
+    "level": "drive1Level",
+    "kind": "od"
+   },
+   "drive2": {
+    "on": "drive2Active",
+    "amount": "drive2Gain",
+    "level": "drive2Volume",
+    "kind": "boost"
+   },
+   "drive": {
+    "on": "driveActive",
+    "amount": "driveDrive",
+    "level": "driveLevel",
+    "kind": "od"
+   }
+  },
+  "effects": [
+   {
+    "name": "Reverb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix"],
+    "length": [
+     {
+      "knob": "reverbDecay",
+      "unit": "rel"
+     }
+    ]
+   },
+   {
+    "name": "Delay",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix"],
+    "length": []
+   },
+   {
+    "name": "Chorus",
+    "kind": "chorus",
+    "on": ["chorusActive"],
+    "mix": ["chorusMix"],
+    "length": []
+   },
+   {
+    "name": "Multivoicer",
+    "kind": "harmonizer",
+    "on": ["multivoicerVoice1Active", "multivoicerVoice2Active", "multivoicerVoice3Active", "multivoicerVoice4Active", "harmonizerActive"],
+    "mix": [],
+    "length": []
+   }
+  ]
+ },
+ "petrucci": {
+  "manual": "https://downloads.neuraldsp.com/file/archetype-petrucci-x/Archetype%20Petrucci%20X%20v1.0.0.pdf",
+  "formats": {
+   "petrucci-x": {},
+   "neural_dsp_petrucci": {
+    "timeSectionActive": ["Reverb", "Delay"],
+    "modSectionActive": ["Rack Chorus"],
+    "pedalSectionActive": ["Chorus", "Flanger", "Phaser"],
+    "wahSectionActive": ["Wah"]
+   }
+  },
+  "amps": ["piezo", "clean", "rhythm", "lead"],
+  "gain_knobs": {
+   "piezo": ["piezoGain", "piezoAmpGain", "piezoVolume", "piezoAmpVolume"],
+   "clean": ["cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "rhythm": ["rhythmGain", "rhythmAmpGain", "rhythmVolume", "rhythmAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {
+   "rhythm": ["rhythmMidBoost", "rhythmBite"],
+   "lead": ["leadSoar"]
+  },
+  "drive_pedals": {
+   "overdrive": {
+    "on": "overdriveActive",
+    "amount": "overdriveDrive",
+    "level": "overdriveLevel",
+    "kind": "od"
+   },
+   "drive": {
+    "on": "driveActive",
+    "amount": "driveOverdrive",
+    "level": "driveLevel",
+    "kind": "od"
+   }
+  },
+  "effects": [
+   {
+    "name": "Reverb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix"],
+    "length": [
+     {
+      "knob": "reverbDecay",
+      "unit": "rel"
+     }
+    ]
+   },
+   {
+    "name": "Delay",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix"],
+    "length": []
+   },
+   {
+    "name": "Rack Chorus",
+    "kind": "chorus",
+    "on": ["chorus2Active"],
+    "mix": ["chorus2Mix"],
+    "length": []
+   },
+   {
+    "name": "Chorus",
+    "kind": "chorus",
+    "on": ["chorusActive"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "Flanger",
+    "kind": "flanger",
+    "on": ["flangerActive"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "Phaser",
+    "kind": "phaser",
+    "on": ["phaserActive"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "Wah",
+    "kind": "wah",
+    "on": ["wahActive"],
+    "mix": [],
+    "length": []
+   }
+  ]
+ },
+ "nolly": {
+  "manual": "https://downloads.neuraldsp.com/file/archetype-nolly-x-installers/Archetype%20Nolly%20X%20v1.0.0.pdf",
+  "formats": {
+   "nolly": {
+    "activeTime": ["Reverb", "Delay-2"],
+    "pedalsActive": ["Delay-1"]
+   },
+   "nolly-x": {}
+  },
+  "amps": ["clean", "crunch", "rhythm", "lead"],
+  "gain_knobs": {
+   "clean": ["cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "crunch": ["crunchGain", "crunchAmpGain", "crunchVolume", "crunchAmpVolume"],
+   "rhythm": ["rhythmGain", "rhythmAmpGain", "rhythmVolume", "rhythmAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {},
+  "drive_pedals": {
+   "overdrive1": {
+    "on": "overdrive1Active",
+    "amount": "overdrive1Drive",
+    "level": "overdrive1Level",
+    "kind": "od"
+   },
+   "overdrive2": {
+    "on": "overdrive2Active",
+    "amount": "overdrive2Gain",
+    "level": "overdrive2Level",
+    "kind": "od"
+   },
+   "drive": {
+    "on": "driveActive",
+    "amount": "driveGain",
+    "level": "driveLevel",
+    "kind": "od"
+   },
+   "drive2": {
+    "on": "drive2Active",
+    "amount": "drive2Gain",
+    "level": "drive2Volume",
+    "kind": "od"
+   }
+  },
+  "effects": [
+   {
+    "name": "Reverb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix", "reverbDryWet"],
+    "length": [
+     {
+      "knob": "reverbDecay",
+      "unit": "ms"
+     },
+     {
+      "knob": "reverbTime",
+      "unit": "ms"
+     }
+    ]
+   },
+   {
+    "name": "Delay-2",
+    "kind": "delay",
+    "on": ["postDelayActive", "delayActive"],
+    "mix": ["postDelayMix", "delayDryWet"],
+    "length": []
+   },
+   {
+    "name": "Delay-1",
+    "kind": "delay",
+    "on": ["preDelayActive", "stompDelayActive"],
+    "mix": ["preDelayMix", "stompDelayDryWet"],
+    "length": []
+   }
+  ]
+ },
+ "gojira": {
+  "manual": "https://downloads.neuraldsp.com/file/archetype-gojira-x/Archetype%20Gojira%20X%20v1.0.0.pdf",
+  "formats": {
+   "gojira-X": {},
+   "neural_dsp_gojira": {
+    "fxActive": ["REV", "DLY"],
+    "pedalsActive": ["CHR", "PHSR", "DRT"],
+    "pitchActive": ["WOW", "OCT"]
+   }
+  },
+  "amps": ["clean", "rhythm", "lead"],
+  "gain_knobs": {
+   "clean": ["cleanAmpVolume", "cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "rhythm": ["rhythmGain", "rhythmAmpGain", "rhythmVolume", "rhythmAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {},
+  "drive_pedals": {
+   "od": {
+    "on": "odActive",
+    "amount": "odDist",
+    "level": "odLevel",
+    "kind": "od"
+   },
+   "drt": {
+    "on": "drtActive",
+    "amount": "drtDist",
+    "level": "drtLevel",
+    "kind": "dist"
+   },
+   "pedal2": {
+    "on": "pedal2Active",
+    "amount": "pedal2Overdrive",
+    "level": "pedal2Level",
+    "kind": "od"
+   },
+   "pedal3": {
+    "on": "pedal3Active",
+    "amount": "pedal3Distortion",
+    "level": "pedal3Volume",
+    "kind": "dist"
+   }
+  },
+  "effects": [
+   {
+    "name": "REV",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix", "reverbDryWet"],
+    "length": [
+     {
+      "knob": "reverbTime",
+      "unit": "ms"
+     },
+     {
+      "knob": "reverbDecay",
+      "unit": "rel"
+     }
+    ]
+   },
+   {
+    "name": "DLY",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix", "delayDryWet"],
+    "length": []
+   },
+   {
+    "name": "CHR",
+    "kind": "chorus",
+    "on": ["chrActive", "pedal5Active"],
+    "mix": ["chrMix", "pedal5Mix"],
+    "length": []
+   },
+   {
+    "name": "PHSR",
+    "kind": "phaser",
+    "on": ["phsrActive", "pedal4Active"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "WOW",
+    "kind": "pitch shifter",
+    "on": ["whammyActive"],
+    "mix": ["whammyMix"],
+    "length": []
+   },
+   {
+    "name": "OCT",
+    "kind": "octaver",
+    "on": ["octaverActive"],
+    "mix": [],
+    "length": []
+   },
+   {
+    "name": "DRT",
+    "kind": "distortion",
+    "on": ["drtActive", "pedal3Active"],
+    "mix": [],
+    "length": []
+   }
+  ]
+ },
+ "asato": {
+  "manual": null,
+  "formats": {
+   "asato-X": {}
+  },
+  "amps": ["clean", "crunch", "lead"],
+  "gain_knobs": {
+   "clean": ["cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "crunch": ["crunchGain", "crunchAmpGain", "crunchVolume", "crunchAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {
+   "crunch": ["crunchAmpMode"],
+   "lead": ["leadAmpShift"]
+  },
+  "drive_pedals": {
+   "drive1": {
+    "on": "drive1Active",
+    "amount": "drive1Gain",
+    "level": "drive1Volume",
+    "kind": "od"
+   },
+   "drive2": {
+    "on": "drive2Active",
+    "amount": "drive2Gain",
+    "level": "drive2Volume",
+    "kind": "od"
+   }
+  },
+  "effects": [
+   {
+    "name": "Reverb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix"],
+    "length": [
+     {
+      "knob": "reverbDecay",
+      "unit": "s"
+     }
+    ]
+   },
+   {
+    "name": "Delay",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix"],
+    "length": []
+   },
+   {
+    "name": "Mod",
+    "kind": "modulation",
+    "on": ["modActive"],
+    "mix": ["modIntensity"],
+    "length": []
+   }
+  ]
+ },
+ "plini": {
+  "manual": "https://downloads.neuraldsp.com/file/archetype-plini-x-installers/v_1.0.0/Archetype-Plini-X-v1.0.0.pdf",
+  "formats": {
+   "plini": {
+    "activeTimeSection": ["Reverb", "Delay"]
+   },
+   "plini-X": {}
+  },
+  "amps": ["clean", "crunch", "lead"],
+  "gain_knobs": {
+   "clean": ["cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "crunch": ["crunchGain", "crunchAmpGain", "crunchVolume", "crunchAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {},
+  "drive_pedals": {
+   "drive": {
+    "on": "driveActive",
+    "amount": "driveDrive",
+    "level": "driveLevel",
+    "kind": "od"
+   },
+   "overDrivePedal": {
+    "on": "overDrivePedalActive",
+    "amount": "overDrivePedalGain",
+    "level": "overDrivePedalLevel",
+    "kind": "od"
+   }
+  },
+  "effects": [
+   {
+    "name": "Reverb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix", "reverbDryWet"],
+    "length": [
+     {
+      "knob": "reverbTime",
+      "unit": "ms"
+     }
+    ]
+   },
+   {
+    "name": "Delay",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix", "delayDryWet"],
+    "length": []
+   },
+   {
+    "name": "Pre Delay",
+    "kind": "delay",
+    "on": ["preDelayActive"],
+    "mix": ["preDelayMix"],
+    "length": []
+   },
+   {
+    "name": "Chorus",
+    "kind": "chorus",
+    "on": ["chorusActive"],
+    "mix": ["chorusMix"],
+    "length": []
+   },
+   {
+    "name": "Octaver",
+    "kind": "octaver",
+    "on": ["octaverActive"],
+    "mix": [],
+    "length": []
+   }
+  ]
+ },
+ "abasi": {
+  "manual": null,
+  "formats": {
+   "neural_dsp_archetype_abasi": {
+    "activeTime": ["Reverb", "Delay"]
+   }
+  },
+  "amps": ["clean", "rhythm", "lead"],
+  "gain_knobs": {
+   "clean": ["cleanGain", "cleanAmpGain", "cleanVolume", "cleanAmpVolume"],
+   "rhythm": ["rhythmGain", "rhythmAmpGain", "rhythmVolume", "rhythmAmpVolume"],
+   "lead": ["leadGain", "leadAmpGain", "leadVolume", "leadAmpVolume"]
+  },
+  "switches": {},
+  "drive_pedals": {
+   "drive": {
+    "on": "driveActive",
+    "amount": "driveGain",
+    "level": "driveLevel",
+    "kind": "od"
+   }
+  },
+  "effects": [
+   {
+    "name": "Reverb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbDryWet"],
+    "length": [
+     {
+      "knob": "reverbTime",
+      "unit": "ms"
+     }
+    ]
+   },
+   {
+    "name": "Delay",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayDryWet"],
+    "length": []
+   }
+  ]
+ },
+ "nameless": {
+  "manual": null,
+  "formats": {
+   "nameless-X": {},
+   "neuraldsp_fortin_nameless": {},
+   "neuraldsp_fortin_nameless_preset": {}
+  },
+  "amps": ["nameless"],
+  "gain_knobs": {
+   "nameless": ["namelessGain", "namelessAmpGain", "namelessVolume", "namelessAmpVolume", "ampGain1", "gain1"]
+  },
+  "switches": {
+   "nameless": ["ampInputMode", "ampPullGain"]
+  },
+  "drive_pedals": {
+   "grind": {
+    "on": "grindActive",
+    "amount": "grindBoost",
+    "level": null,
+    "kind": "boost"
+   },
+   "hexDrive": {
+    "on": "hexDriveActive",
+    "amount": "hexDriveDrive",
+    "level": "hexDriveLevel",
+    "kind": "od"
+   },
+   "ts": {
+    "on": "ts_bypass",
+    "amount": "tsDrive",
+    "level": "tsVolume",
+    "kind": "od"
+   },
+   "booster": {
+    "on": "booster_bypass",
+    "amount": "booster",
+    "level": null,
+    "kind": "boost"
+   }
+  },
+  "effects": [
+   {
+    "name": "Reverb",
+    "kind": "reverb",
+    "on": ["reverbActive"],
+    "mix": ["reverbMix"],
+    "length": [
+     {
+      "knob": "reverbDecay",
+      "unit": "s"
+     }
+    ]
+   },
+   {
+    "name": "Delay",
+    "kind": "delay",
+    "on": ["delayActive"],
+    "mix": ["delayMix"],
+    "length": []
+   }
+  ]
+ }
+}

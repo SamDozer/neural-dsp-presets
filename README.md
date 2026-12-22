@@ -1,6 +1,6 @@
 # Neural DSP Presets - Sorted (Archetype, Nolly X, Plini, Gojira X, Petrucci X, Misha, Fortin, Soldano & more)
 
-Free, de-duplicated **Neural DSP plugin presets** (about 1,170) for **Archetype: Nolly X, Plini, Gojira X, John Petrucci X, Misha Mansoor X, Cory Wong X, Tim Henson X, Tosin Abasi, Mateus Asato X, John Mayer X, Rabea Massaad X, Fortin Nameless, Soldano SLO-100, Parallax, Darkglass Ultra, Mesa Boogie Mark IIC+**, sorted into **clean / distortion / acoustic / band tones** (Alice in Chains, Dream Theater, Tool, Periphery, Meshuggah, Metallica, Deftones, Mastodon...). Good for djent, prog metal, post-metal, sludge, metalcore, blues, funk, ambient and clean tones. Also includes **Python tools to parse the Neural DSP preset file format and classify tones automatically**, and a downloader for Neural DSP forum threads.
+Free, de-duplicated **Neural DSP plugin presets** (about 1,170) for **Archetype: Nolly X, Plini, Gojira X, John Petrucci X, Misha Mansoor X, Cory Wong X, Tim Henson X, Tosin Abasi, Mateus Asato X, John Mayer X, Rabea Massaad X, Fortin Nameless, Soldano SLO-100, Parallax, Darkglass Ultra, Mesa Boogie Mark IIC+**, sorted into **clean / crunch / distortion / acoustic / band tones** (Alice in Chains, Dream Theater, Tool, Periphery, Meshuggah, Metallica, Deftones, Mastodon...). Good for djent, prog metal, post-metal, sludge, metalcore, blues, funk, ambient and clean tones. Also includes **Python tools to parse the Neural DSP preset file format and classify tones automatically**, and a downloader for Neural DSP forum threads.
 
 Searchable index: [`presets_index.json`](presets_index.json) / [`presets_index.csv`](presets_index.csv) - how the tones are detected: [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md)
 
@@ -10,8 +10,9 @@ A personal collection of Neural DSP plugin presets (Archetype series, Fortin, So
 
 Each product has its own folder, sorted into:
 
-- `Clean/` – clean and low-gain tones
-- `Distortion/` – crunch, rhythm, lead and high-gain tones
+- `Clean/` – clean tones
+- `Crunch/` – edge-of-breakup and light to medium drive
+- `Distortion/` – high-gain rhythm and lead tones
 - `Acoustic/` – piezo / acoustic tones (where present)
 - `Bands/<band>/` – tones named after a band or song, 93 folders so far (Alice in Chains, Dream Theater, Opeth, Tool, Pink Floyd…)
 - `Special FX/` – synth sounds and pitch-shift utilities (Rabea and Gojira)
@@ -21,9 +22,11 @@ Each product has its own folder, sorted into:
 
 ## How the sorting works
 
-The tool reads which amp is active, its gain knob, and which drive pedals are on, then scores each preset from 0 (clean) to 1 (distorted). The author's own tags and clear words in the preset name ("clean", "djent") come first. Band folders come from names only.
+The tool reads which amp is active, its gain, and which pedals are on, with a separate description for each plugin. The author's own tags and clear words in the preset name ("clean", "crunch", "djent") come first. Band folders come from names only.
 
-On presets it was not trained on, the score matches the author's label 91% of the time. Crunch counts as distortion, so expect some disagreement around edge-of-breakup tones. The score for each preset is in the index.
+On presets it was not trained on, it picks the right one of three levels 81% of the time, and confuses clean with high-gain about 1% of the time. Crunch is the fuzziest. The scores for each preset are in the index.
+
+Looking for shimmer, synth, tremolo or ambient sounds? See [browse by effect](docs/BROWSE_BY_EFFECT.md).
 
 ## Where they come from
 

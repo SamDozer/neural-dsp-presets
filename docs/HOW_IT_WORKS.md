@@ -15,70 +15,94 @@ A few old presets (Fortin Nameless, Fortin NTS, Darkglass Ultra) are plain-text 
 
 The parser was run on 3,813 binary presets, including the factory and artist presets that ship with the plugins. It read all of them to the last byte with no errors.
 
-## Which amp is active
+## Every plugin is described separately
 
-`selectedAmp` (new) or `ampType` (old) gives a slot number. What the slot means depends on the plugin:
+The same knob means different things on different plugins, so `tools/plugins.json` holds one entry per plugin: which amp sits in which slot, its gain knob and switches, its drive pedals, and its effects with the units of each length knob. Pedal roles and names come from the official manuals, linked in that file.
 
-| Plugin | Slot 0 | Slot 1 | Slot 2 | Slot 3 |
+| Plugin | Amps by slot | Drive pedals (file names) | Effects read | Counts as ambient from |
 |---|---|---|---|---|
-| Abasi, Gojira, Misha Mansoor | clean | rhythm | lead | |
-| Nolly | clean | crunch | rhythm | lead |
-| Plini, Rabea, Mateus Asato | clean | crunch | lead | |
-| Petrucci | piezo | clean | rhythm | lead |
-| Cory Wong | funk | clean | snob | |
-| Tim Henson | acoustic | rhythm | lead | |
-| John Mayer | vibroverb | dumble | twoRock | threeInOne |
+| Abasi | clean / rhythm / lead | drive | Reverb, Delay | mix 0.32, decay 4 s |
+| Cory Wong | funk / clean / snob | bigRig, tuber, pedal4, pedal5 | The Wash (reverb), Delay-y-y (delay), The 80s (chorus), Postal Service (envelope filter), Wah | mix 0.25, decay 42% of the knob |
+| Fortin Nameless | nameless | grind, hexDrive, ts, booster | Reverb, Delay | mix 0.41, decay 4 s |
+| Gojira | clean / rhythm / lead | od, drt, pedal2, pedal3 | REV (reverb), DLY (delay), CHR (chorus), PHSR (phaser), WOW (pitch shifter), OCT (octaver), DRT (distortion) | mix 0.28, decay 4 s (old) or 38% of the knob (X) |
+| John Mayer | vibroverb / dumble / twoRock / threeInOne | overdrive, centaur, katana | Studio Verb (reverb), Spring Reverb, Delay, Millipede Delay (slapback), Tremolo, Envelope filter | mix 0.28, decay 3 s |
+| Mateus Asato | clean / crunch / lead | drive1, drive2 | Reverb, Delay, Mod (modulation) | mix 0.35, decay 3 s |
+| Misha Mansoor | clean / rhythm / lead | drive, dist | Reverb, Stereo Delay (delay), Pre Delay (delay), Modulation, Chaos (distortion), Octaver, Glitch, Laser | mix 0.32, decay 50% of the knob |
+| Nolly | clean / crunch / rhythm / lead | overdrive1, overdrive2, drive, drive2 | Reverb, Delay-2 (delay), Delay-1 (delay) | mix 0.27, decay 4 s |
+| Petrucci | piezo / clean / rhythm / lead | overdrive, drive | Reverb, Delay, Rack Chorus (chorus), Chorus, Flanger, Phaser, Wah | mix 0.20, decay 58% of the knob |
+| Plini | clean / crunch / lead | drive, overDrivePedal | Reverb, Delay, Pre Delay (delay), Chorus, Octaver | mix 0.27, decay 4 s |
+| Rabea | clean / crunch / lead | overdrive, fuzz | Aeons (reverb), Atlas (delay), Colossus (fuzz), Chaos Bed (octaver), Overlord (synth) | mix 0.23, decay 69% of the knob |
+| Tim Henson | acoustic / rhythm / lead | overdrive, boost, drive1, drive2, drive | Reverb, Delay, Chorus, Multivoicer (harmonizer) | mix 0.33, decay 53% of the knob |
 
-The table was checked against the presets themselves: in each slot, the amp whose knobs authors changed most is the one listed. An earlier version of this page said slot 0 is always the clean amp. That was wrong for the last four rows.
+Slot order was checked against the presets: in each slot, the amp whose knobs authors changed most is the one listed. An earlier version of this page said slot 0 is always the clean amp. That was wrong for Petrucci, Cory Wong, Tim Henson and John Mayer.
 
-## The score
+A pedal counts only if its own switch is on and its section is not bypassed. This matters most on Rabea X: the synth's own switches are on in nearly every file, but the synth section is enabled in only 29% of the presets checked.
 
-A small logistic regression turns these settings into a score from 0 (clean) to 1 (distorted):
+## Clean, Crunch or Distortion
 
-- the active amp and its gain knob, with extra weight for gain above 0.6
-- drive, overdrive and fuzz pedals that are on, and how far they are turned up
-- clean boosts (Katana, Boost, Grind), weighted separately from dirt pedals
-- input gain, and a few channel switches such as Cory Wong's snob drive
+Two logistic regressions score each preset: how likely it is to be dirtier than clean, and how likely it is to be past crunch. Below the first is `Clean`, between them is `Crunch`, above the second is `Distortion`. The inputs are:
 
-Pedals inside a bypassed pedal section are ignored. The weights are in `tools/clean_distortion_model.json`.
-
-## From score to folder
+- the active amp, its gain knob and its master volume
+- each drive, distortion, fuzz and boost pedal, with its own weight per plugin for being on and for its amount
+- amp switches such as Misha's clean boost, the Dumble-style amp's FET input and Cory Wong's snob drive
+- input gain
 
 The first rule that applies wins:
 
 1. A band or song in the preset name: `Bands/<band>` (patterns in `tools/bands.json`).
-2. Petrucci's piezo amp, or "acoustic" or "nylon" in the name: `Acoustic`.
-3. The author's tags. Misha Mansoor X and John Mayer X presets often carry `Clean`, `High-Gain`, `Overdriven` or `Crunch`.
-4. Clear words in the name, such as "clean", "djent" or "crunch". A preset called "clean" that scores 0.98 or more is treated as distorted.
-5. The score. Between 0.4 and 0.6 it is close to a coin flip, so a preset that is already in a folder stays there.
+2. Rabea's synth mixed in at half or more, and pitch-shift utilities: `Special FX`.
+3. Petrucci's piezo amp, or "acoustic" or "nylon" in the name: `Acoustic`.
+4. The author's tags (`Clean`, `Crunch`, `Edge Of Breakup`, `High-Gain`), found in Misha Mansoor X and John Mayer X presets.
+5. Clear words in the name, such as "clean", "crunch" or "djent".
+6. The two scores.
 
-Crunch counts as distortion.
+Presets for plugins outside the table are sorted by name, or by hand.
 
-The amp table covers the 12 Archetype families and Fortin Nameless. Presets for other plugins are sorted by name, or by hand.
+## Effects
+
+The index lists the effects each preset uses, plus traits such as `shimmer`, `freeze`, `arpeggiator`, `slapback` and `ambient`. [`BROWSE_BY_EFFECT.md`](BROWSE_BY_EFFECT.md) turns the less common ones into lists.
+
+`ambient` is relative to the plugin. A reverb qualifies when its mix is at or above that plugin's median and its decay is in the longest 40% (or 4 seconds, whichever is lower), so a wet John Mayer preset is not held to Misha Mansoor's standard. Shimmer and freeze also qualify.
+
+Misha Mansoor X and John Mayer X authors tag their own presets, which gives a check:
+
+- Presets tagged `Reverb` or `Delay`: 96% to 99% were detected.
+- Presets called ambient here: 75% (Misha) and 77% (Mayer) carry the `Atmospheric` tag. About half of all `Atmospheric` presets are found this way (47% and 60%).
+- `Modulated` is weaker: 65% to 67% found.
+
+Many more presets have some reverb than are tagged `Reverb`, because authors tag it when it stands out.
 
 ## Accuracy
 
-The labels come from 1,078 different presets whose tags or names say clean or distorted. Accuracy is measured with 10-fold cross-validation, keeping presets from the same pack in the same fold, so each preset is scored by a model that never saw it.
+The labels come from 1,129 different presets whose tags or names say clean, crunch or distorted. The figures use 10-fold cross-validation, keeping presets from the same pack in the same fold, so each preset is scored by a model that never saw it.
 
-| Plugin | Labelled presets | Previous version | Current |
-|---|---|---|---|
-| All | 1078 | 82.2% | 90.9% |
-| Abasi | 21 | 76.2% | 90.5% |
-| Cory Wong | 50 | 70.0% | 94.0% |
-| Fortin Nameless | 66 | 93.9% | 97.0% |
-| Gojira | 79 | 81.0% | 98.7% |
-| John Mayer | 218 | 83.9% | 85.3% |
-| Mateus Asato | 51 | 88.2% | 92.2% |
-| Misha Mansoor | 208 | 90.9% | 92.3% |
-| Nolly | 166 | 87.3% | 93.4% |
-| Petrucci | 45 | 64.4% | 88.9% |
-| Plini | 73 | 71.2% | 79.5% |
-| Rabea | 56 | 71.4% | 94.6% |
-| Tim Henson | 45 | 57.8% | 91.1% |
+| Plugin | Presets | Right level | Clean and high-gain mixed up | Crunch found | Crunch calls right |
+|---|---|---|---|---|---|
+| All | 1129 | 81% | 13 | 190 of 302 | 190 of 282 |
+| Abasi | 25 | 80% | 1 | 2 of 5 | 2 of 3 |
+| Mateus Asato | 59 | 73% | 0 | 11 of 19 | 11 of 19 |
+| Cory Wong | 57 | 77% | 1 | 6 of 13 | 6 of 11 |
+| Gojira | 84 | 95% | 2 | 10 of 11 | 10 of 11 |
+| Tim Henson | 45 | 89% | 0 | 3 of 6 | 3 of 5 |
+| John Mayer | 229 | 71% | 2 | 71 of 107 | 71 of 99 |
+| Misha Mansoor | 196 | 80% | 3 | 20 of 39 | 20 of 38 |
+| Fortin Nameless | 72 | 83% | 0 | 10 of 15 | 10 of 17 |
+| Nolly | 171 | 89% | 0 | 18 of 28 | 18 of 27 |
+| Petrucci | 54 | 70% | 3 | 8 of 16 | 8 of 13 |
+| Plini | 78 | 82% | 0 | 22 of 31 | 22 of 27 |
+| Rabea | 59 | 88% | 1 | 9 of 12 | 9 of 12 |
 
-The previous version used hand-written rules, scored here on the same presets. It misread some amp slots and did not see several drive pedals.
+Crunch is the hard one, since it is a matter of degree and of picking strength. About a third of crunch presets land next door in Clean or Distortion. Clean and high-gain are rarely confused.
 
-Two limits apply. Labels are what authors wrote, and some are jokes or genre names, so part of the error is in the labels. The features were adjusted once after looking at these results, so the figures may be slightly optimistic. Nobody has listened to every preset.
+## How the detector improved
+
+1. **Hand-written rules on guessed bytes.** The first version searched the files for text patterns and used fixed thresholds. It scored 82.2% on a two-way clean/distorted test (1,078 labelled presets).
+2. **An exact parser.** Reading the format properly showed that several amp slots were wrong and that some pedals, including Petrucci's and Nolly X's overdrives, were never read.
+3. **A trained model.** With the right inputs, a small logistic regression scored 90.9% on the same test, on held-out presets.
+4. **Three levels.** Adding crunch makes the task harder, so the 81% above is not comparable with the 90.9%.
+5. **One entry per plugin.** Giving each pedal its own weight moved the three-way result only slightly, from 79.7% to 80.2% in a side-by-side test. Section bypass and units made a bigger difference to the effects than to the gain level.
+
+What did not help, or is still open: the labels are what authors wrote, and some are jokes or genre names. Plini has few labelled high-gain presets on its crunch amp, so some heavier Plini tones may be filed as Crunch. Nobody has listened to every preset. The next real step is to render a guitar track through each preset and measure the distortion, as [neuraldsp-preset-generator](https://github.com/YoavBZ/neuraldsp-preset-generator/blob/main/docs/clean-start-breakup-results.md) does for Morgan and Tone King.
 
 ## Commands
 
@@ -86,7 +110,7 @@ Two limits apply. Labels are what authors wrote, and some are jokes or genre nam
 python tools/neuraldsp_presets.py analyze "Archetype Nolly"          # table and analysis.csv
 python tools/neuraldsp_presets.py sort    "Archetype Nolly"          # dry run
 python tools/neuraldsp_presets.py sort    "Archetype Nolly" --apply  # move files, set duplicates aside
-python tools/neuraldsp_presets.py index   .                          # rebuild presets_index.*
+python tools/neuraldsp_presets.py index   .                          # rebuild the index and BROWSE_BY_EFFECT.md
 python tools/neuraldsp_presets.py train   "C:/ProgramData/Neural DSP" # refit on your own library
 ```
 

@@ -13,7 +13,9 @@ Presets in this repo are community-made. Credit belongs to their authors; if you
 
 - https://github.com/headdirt/ndsp_preset_tool - read, diff, clone and edit Neural DSP preset files (GPL-3.0).
 - https://github.com/YoavBZ/neuraldsp-preset-generator - Claude Code plugin to generate/match/edit presets (MIT).
-- https://github.com/DevangBordoloi/neural-tone-mcp - turn a song/recording into a Neural DSP preset via an MCP server.
+- https://github.com/oasis1701/neural-dsp-plugins-accessibility - screen-reader add-on for Petrucci X and Nolly X, with careful notes on their controls (GPL-2.0).
+- https://github.com/Pupoff/FourBrain - Arduino MIDI controller for Archetype plugins (GPL-3.0).
+- https://github.com/mcomunita/gfx-classifier - neural network that recognises guitar effects and their settings from audio (BSD-3-Clause).
 
 ## Other free sources
 

@@ -4,15 +4,16 @@
   python neuraldsp_presets.py analyze <folder>          print each preset's class, write analysis.csv
   python neuraldsp_presets.py sort <folder>             dry run
   python neuraldsp_presets.py sort <folder> --apply     move files, set duplicates aside
-  python neuraldsp_presets.py index <repo folder>       rebuild presets_index.json and .csv
+  python neuraldsp_presets.py index <repo folder>       rebuild the index and docs/BROWSE_BY_EFFECT.md
   python neuraldsp_presets.py train <folder> [...]      refit the model on your own library
 
 How it decides is described in docs/HOW_IT_WORKS.md.
 """
-import collections, csv, hashlib, json, math, os, re, shutil, struct, sys
+import collections, csv, hashlib, json, math, os, re, shutil, struct, sys, urllib.parse
 import xml.etree.ElementTree as ET
 
-MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clean_distortion_model.json")
+HERE = os.path.dirname(os.path.abspath(__file__))
+MODEL = os.path.join(HERE, "model.json")
 
 
 # ---------------------------------------------------------------- file format
@@ -87,30 +88,10 @@ def load(path):
 
 
 # ---------------------------------------------------------------- settings
-# root tag -> (plugin family, amp in each slot). Checked against which amp's knobs authors edited per slot.
-SLOTS = {
-    "asato-X": ("asato", ["clean", "crunch", "lead"]),
-    "cory-x": ("cory", ["funk", "clean", "snob"]), "neural_dsp_cory_wong": ("cory", ["funk", "clean", "snob"]),
-    "gojira-X": ("gojira", ["clean", "rhythm", "lead"]), "neural_dsp_gojira": ("gojira", ["clean", "rhythm", "lead"]),
-    "henson-x": ("henson", ["acoustic", "rhythm", "lead"]), "neural_dsp_timhenson": ("henson", ["acoustic", "rhythm", "lead"]),
-    "mayer": ("mayer", ["vibroverb", "dumble", "twoRock", "threeInOne"]),
-    "misha-x": ("misha", ["clean", "rhythm", "lead"]),
-    "neural_dsp_archetype_abasi": ("abasi", ["clean", "rhythm", "lead"]),
-    "petrucci-x": ("petrucci", ["piezo", "clean", "rhythm", "lead"]), "neural_dsp_petrucci": ("petrucci", ["piezo", "clean", "rhythm", "lead"]),
-    "nolly": ("nolly", ["clean", "crunch", "rhythm", "lead"]), "nolly-x": ("nolly", ["clean", "crunch", "rhythm", "lead"]),
-    "plini": ("plini", ["clean", "crunch", "lead"]), "plini-X": ("plini", ["clean", "crunch", "lead"]),
-    "rabea-x": ("rabea", ["clean", "crunch", "lead"]),
-    "nameless-X": ("nameless", ["nameless"]), "neuraldsp_fortin_nameless": ("nameless", ["nameless"]),
-    "neuraldsp_fortin_nameless_preset": ("nameless", ["nameless"]),
-}
-GAIN_KEY = {("cory", "funk"): "amp1TubeSat", ("cory", "clean"): "amp2Volume", ("cory", "snob"): "amp3Volume",
-            ("henson", "acoustic"): "cleanAmpGain", ("gojira", "clean"): "cleanAmpVolume"}
-PEDALS = [("drive", "Drive"), ("drive", "Gain"), ("drive", "Overdrive"), ("drive1", "Gain"), ("drive1", "Drive"), ("drive2", "Gain"),
-          ("overdrive", "Drive"), ("overdrive", "Gain"), ("overdrive1", "Drive"), ("overdrive2", "Gain"), ("bigRig", "Drive"),
-          ("tuber", "Drive"), ("od", "Dist"), ("drt", "Dist"), ("fuzz", "Fuzz"), ("centaur", "Gain"), ("katana", "Boost"),
-          ("boost", "Gain"), ("dist", "Mix"), ("grind", "Boost"), ("hexDrive", "Drive"), ("pedal2", "Overdrive"),
-          ("pedal3", "Distortion"), ("pedal4", "Drive"), ("pedal5", "Gain"), ("overDrivePedal", "Gain")]
-BOOSTS = {"katana", "boost", "grind"}                       # clean boosts, not dirt
+# plugins.json describes every plugin separately: its amps by slot, gain knobs, switches, pedals and effects.
+with open(os.path.join(HERE, "plugins.json"), encoding="utf8") as _fh:
+    PLUGINS = json.load(_fh)
+FAMILY = {root: fam for fam, p in PLUGINS.items() for root in p["formats"]}
 IDENTITY = {"name", "isFavorite", "presetNameProp", "presetPathProp", "presetUIDProp", "editorSize", "version", "presetVersionProp"}
 
 
@@ -138,7 +119,7 @@ def features(path):
         if nd["type"] == "tag":
             tags.append(p.get("value"))
             return
-        if num(p.get("sectionActive")) == 0:                # whole pedal/amp section bypassed
+        if num(p.get("sectionActive")) == 0:                # a whole section can be bypassed while its pedals stay "on"
             on = False
             state["amp_off"] |= nd["type"] == "ampParameters"
         for k, v in p.items():
@@ -151,40 +132,79 @@ def features(path):
     walk(tree)
     settings = sorted((k, str(v)) for k, v in kv.items() if k not in IDENTITY)
     root = tree["props"]
-    F = dict(type=tree["type"], name=root.get("name") or root.get("presetNameProp"), tags=tags, kv=kv,
-             format="old" if any(k["type"] == "PARAM" for k in tree["kids"]) else "new",
-             hash=hashlib.md5(repr(settings).encode()).hexdigest(), family=None, slot=None, amp=None, gain=None, pedals=[])
+    F = dict(type=tree["type"], name=root.get("name") or root.get("presetNameProp"), tags=tags, kv=kv, off=off,
+             hash=hashlib.md5(repr(settings).encode()).hexdigest(), family=FAMILY.get(tree["type"]), amp=None, gain=None,
+             pedals={}, effects=[], traits=set())
     F["amp_off"] = state["amp_off"] or any(num(kv.get(k)) == 0 for k in ("ampsActive", "activeAmps", "activeAmpSection"))
-    if tree["type"] not in SLOTS:
+    if not F["family"]:
         return F
-    fam, amps = SLOTS[tree["type"]]
-    F["family"] = fam
-    s = 0 if fam == "nameless" else num(kv.get("selectedAmp", kv.get("ampType")))
-    if s is not None and 0 <= int(s) < len(amps):
-        a = amps[int(s)]
-        F["slot"], F["amp"] = int(s), a
-        for k in (GAIN_KEY.get((fam, a)), a + "Gain", a + "AmpGain", a + "Volume", a + "AmpVolume", "ampGain1", "gain1"):
-            if k and num(kv.get(k)) is not None:
-                F["gain"] = num(kv[k])
-                break
-    bypass = any(num(kv.get(k)) == 0 for k in ("pedalsActive", "activePedalSection", "pedalSectionActive"))
-    for p, q in PEDALS:
-        a, v = num(kv.get(p + "Active")), num(kv.get(p + q))
-        if a and v is not None and p + "Active" not in off and not bypass:
-            F["pedals"].append((p, round(v, 2)))
+    P = PLUGINS[F["family"]]
+    s = 0 if F["family"] == "nameless" else num(kv.get("selectedAmp", kv.get("ampType")))
+    if s is not None and 0 <= int(s) < len(P["amps"]):
+        F["amp"] = P["amps"][int(s)]
+        F["gain"] = next((num(kv[k]) for k in P["gain_knobs"][F["amp"]] if num(kv.get(k)) is not None), None)
+    pedals_off = any(num(kv.get(k)) == 0 for k in ("pedalsActive", "activePedalSection", "pedalSectionActive"))
+    for name, d in P["drive_pedals"].items():
+        if (num(kv.get(d["on"])) or 0) > .5 and d["on"] not in off and not pedals_off:
+            F["pedals"][name] = num(kv.get(d["amount"])) or 0
+    _effects(F, P)
     return F
+
+
+def _effects(F, P):
+    kv, off = F["kv"], F["off"]
+    behind = {name: section for section, names in P["formats"][F["type"]].items() for name in names}
+    for e in P["effects"]:
+        if num(kv.get(behind.get(e["name"]))) == 0:
+            continue
+        # the X wah has no switch of its own, only its section's
+        if not any(k in kv and k not in off and (k == "wahSensitivity" or (num(kv[k]) or 0) > .5) for k in e["on"]):
+            continue
+        mix = next((num(kv[k]) for k in e["mix"] if num(kv.get(k)) is not None), None)
+        if mix is not None and mix <= .02:
+            continue
+        length = next(((num(kv[d["knob"]]), d["unit"]) for d in e["length"] if num(kv.get(d["knob"])) is not None), None)
+        if length and length[1] == "ms":
+            length = (length[0] / 1000, "s")
+        F["effects"].append({"name": e["name"], "kind": e["kind"], "mix": mix, "length": length})
+    kinds = {e["kind"] for e in F["effects"]}
+
+    def v(k):
+        return (num(kv.get(k)) or 0) if k not in off else 0
+
+    F["traits"] = set(kinds)
+    old_shimmer = F["type"] in ("neural_dsp_gojira", "neural_dsp_cory_wong", "neural_dsp_petrucci", "neural_dsp_timhenson")
+    if "reverb" in kinds and max(v("reverbShimmer"), v("washShimmer"), v("reverbMode") if old_shimmer else 0) > .5:
+        F["traits"].add("shimmer")
+    if v("reverbFreezeActive") > .5:
+        F["traits"].add("freeze")
+    if "delay" in kinds and max(v("delayCrystals"), v("delayCrystal"), v("delayIcicles")) > .15:
+        F["traits"].add("pitched delay")
+    if "synth" in kinds and v("synthArpActive") > .5:
+        F["traits"].add("arpeggiator")
+    if v("doublerActive") > .5:
+        F["traits"].add("doubler")
 
 
 # ---------------------------------------------------------------- model
 def inputs(F):
-    kv, amp = F["kv"], F["family"] + "/" + F["amp"]
-    g = num(kv.get("funkTubeSat", kv.get("amp1TubeSat"))) if amp == "cory/funk" else F["gain"]
-    g = 0.5 if g is None else max(0, min(1.2, g))
-    v = {"b": 1.0, "amp:" + amp: 1.0, "g": 2 * (g - .4), "g:" + amp: 2 * (g - .4), "hot": 5 * max(0, g - .6)}
+    """Model inputs. Every amp, pedal and switch gets its own weight per plugin, plus a few shared ones."""
+    kv, fam, P = F["kv"], F["family"], PLUGINS[F["family"]]
+    amp = fam + "/" + F["amp"]
+    g = 0.5 if F["gain"] is None else max(0, min(1.2, F["gain"]))
+    c = 2 * (g - .4)
+    v = {"b": 1.0, "amp:" + amp: 1.0, "g": c, "g:" + amp: c, "g2": c * c, "hot": 5 * max(0, g - .6)}
     if F["amp"] in ("clean", "funk", "vibroverb", "acoustic"):
         v["cl"], v["clhot"] = 1.0, 5 * max(0, g - .6)
-    dirt = [u for q, u in F["pedals"] if q not in BOOSTS]
-    boost = [u for q, u in F["pedals"] if q in BOOSTS]
+    dirt, boost = [], []
+    for p, amount in F["pedals"].items():
+        d = P["drive_pedals"][p]
+        (boost if d["kind"] == "boost" else dirt).append(amount)
+        v[f"on:{fam}.{p}"], v[f"amt:{fam}.{p}"] = 1.0, 2 * min(1.2, amount)
+        if num(kv.get(d["level"])) is not None:
+            v["lvl:" + d["kind"]] = 2 * (min(1.2, num(kv[d["level"]])) - .5)
+        if (num(kv.get(d.get("overdrive_mode"))) or 0) > .5:
+            v["overdrive_mode"] = 1.0
     if dirt:
         v["pon"], v["ped"], v["pg"] = 1.0, 2 * min(1.2, max(dirt)), 2 * max(dirt) * g
     if boost:
@@ -194,17 +214,14 @@ def inputs(F):
     ig = num(kv.get("inputGain", kv.get("input_gain")))
     if ig is not None and abs(ig) <= 24:
         v["ig"] = ig / 12
-    if amp == "cory/snob" and any((num(kv.get(k)) or 0) > .5 for k in ("snobDrive", "amp3Drive")):
-        v["snobDrive"] = 1.0
-    if amp == "henson/rhythm":
-        v["hch"] = num(kv.get("rhythmChannel", kv.get("rhythmAmpChannel"))) or 0
-    if amp == "misha/clean":
-        v["cb"] = num(kv.get("cleanBoost")) or 0
-    if amp == "asato/crunch":
-        v["acm"] = num(kv.get("crunchAmpMode")) or 0
-    if F["family"] == "nameless":
-        v["nm"] = num(kv.get("ampInputMode", kv.get("channel"))) or 0
+    for k in P["switches"].get(F["amp"], []):
+        if num(kv.get(k)):
+            v[f"sw:{amp}.{k}"] = num(kv[k])
+    if fam == "nameless":
         v["ng2"] = num(kv.get("ampGain2", kv.get("gain2"))) or 0
+    master = next((num(kv[k]) for k in (F["amp"] + "Master", F["amp"] + "AmpMaster", "ampMvc") if num(kv.get(k)) is not None), None)
+    if master is not None:
+        v["mst"], v["mst*g"] = 2 * (master - .5), 2 * (master - .5) * c
     return v
 
 
@@ -212,14 +229,26 @@ def _sig(z):
     return 1 / (1 + math.exp(-max(-30, min(30, z))))
 
 
-def distortion_score(F, weights):
-    """0 = clean, 1 = distorted, None if this plugin's amps are not mapped."""
+def _apply(w, v):
+    return _sig(sum(w.get(k, 0) * u for k, u in v.items()))
+
+
+def scores(F, model):
+    """(chance it is dirtier than clean, chance it is beyond crunch), or None if this plugin is not mapped."""
     if not F["amp"]:
         return None
-    return _sig(sum(weights.get(k, 0) * u for k, u in inputs(F).items()))
+    v = inputs(F)
+    return _apply(model["dirty"], v), _apply(model["high_gain"], v)
 
 
-def fit(rows, l2=.15, steps=700, rate=.6):
+def level(s):
+    """Clean, Crunch or Distortion from the two scores."""
+    if s[0] < .5:
+        return "Distortion" if s[0] + s[1] >= 1 else "Clean"
+    return "Distortion" if s[1] >= .5 else "Crunch"
+
+
+def fit(rows, l2=.15, steps=500, rate=.6):
     w, acc = collections.defaultdict(float), collections.defaultdict(lambda: 1e-6)
     for _ in range(steps):
         grad = collections.defaultdict(float)
@@ -236,26 +265,34 @@ def fit(rows, l2=.15, steps=700, rate=.6):
 
 # ---------------------------------------------------------------- names and tags
 CLEAN = re.compile(r"\bcleans?\b|\bpristine\b", re.I)
-DIRTY = re.compile(r"distort|metal|djent|chug|heavy|(high|hi)[ -]?gain|brutal|crunch|thrash|sludge|filth|\bfuzz|overdriv", re.I)
-VAGUE = re.compile(r"edge|breakup|driven clean|dirty|pushed|ish\b|lead|solo|boost|latency", re.I)
+CRUNCH = re.compile(r"crunch|edge ?of ?break|break(ing)? ?up|\bpushed|driven clean|dirty ?clean|clean dirty", re.I)
+SOME_GAIN = re.compile(r"\b(low|mid)[ -]?gain", re.I)         # good enough to train on, too loose to overrule settings
+DIRTY = re.compile(r"distort|metal|djent|chug|heavy|(high|hi)[ -]?gain|brutal|thrash|sludge|filth|deathcore", re.I)
+FUZZ = re.compile(r"\bfuzz|overdriv", re.I)
+VAGUE = re.compile(r"\bish\b|lead|solo|boost|latency|don.?t do clean|almost clean", re.I)
 ACOUSTIC = re.compile(r"\bacoustic|\bnylon|\bpiezo|ambicoustic", re.I)
-with open(os.path.join(os.path.dirname(MODEL), "bands.json"), encoding="utf8") as _fh:
+with open(os.path.join(HERE, "bands.json"), encoding="utf8") as _fh:
     BANDS = [(b, re.compile(rx, re.I)) for b, rx in json.load(_fh)]
 
 
 def label(F, stem):
-    """What the author says the preset is: ('Clean'|'Distortion'|None, 'tag'|'name'|None)."""
+    """What the author says the preset is: ('Clean'|'Crunch'|'Distortion'|None, 'tag'|'name'|None)."""
     t = set(F["tags"])
-    dirty = t & {"High-Gain", "Overdriven", "Crunch"}
-    if "Clean" in t and not dirty and "Edge Of Breakup" not in t:
-        return "Clean", "tag"
-    if dirty and "Clean" not in t:
+    if "High-Gain" in t:
         return "Distortion", "tag"
+    if t & {"Edge Of Breakup", "Crunch"}:
+        return "Crunch", "tag"
+    if "Clean" in t and not t & {"Overdriven", "Metal"}:
+        return "Clean", "tag"
     s = stem + " " + (F["name"] or "")
-    c, d = bool(CLEAN.search(s)), bool(DIRTY.search(s))
-    if c == d or (c and VAGUE.search(s)):
-        return None, None
-    return ("Clean" if c else "Distortion"), "name"
+    clean, crunch, dirty = bool(CLEAN.search(s)), bool(CRUNCH.search(s)), bool(DIRTY.search(s) or FUZZ.search(s))
+    if crunch and not DIRTY.search(s):
+        return "Crunch", "name"
+    if dirty and not clean and not crunch:
+        return "Distortion", "name"
+    if clean and not dirty and not crunch and not VAGUE.search(s):
+        return "Clean", "name"
+    return None, None
 
 
 def band_of(F, stem):
@@ -267,35 +304,44 @@ def band_of(F, stem):
                 return b
 
 
-def categorize(F, stem, weights, current=""):
-    """Return (folder, score, reason). `current` is the folder the preset is in now."""
-    p = distortion_score(F, weights)
+def categorize(F, stem, model, current=""):
+    """Return (folder, scores, reason). `current` is the folder the preset is in now."""
+    s = scores(F, model)
     b = band_of(F, stem)
     if b:
-        return "Bands/" + b, p, "band name"
+        return "Bands/" + b, s, "band name"
     if current.startswith("Bands/") or current == "Special FX":
-        return current, p, "kept"
+        return current, s, "kept"
     if stem.startswith("Pitch Change - "):
-        return "Special FX", p, "pitch utility"
+        return "Special FX", s, "pitch utility"
+    synth = next((e for e in F["effects"] if e["kind"] == "synth"), None)
+    if synth and (synth["mix"] or 0) >= .5:
+        return "Special FX", s, "synth"
     said, src = label(F, stem)
-    if F["amp"] == "piezo" or (ACOUSTIC.search(stem) and (p is None or p < .9)):
-        return "Acoustic", p, "piezo amp or name"
-    if src == "tag":
-        return said, p, "tag"
-    if re.search(r"don.?t do clean|almost clean|latency", stem, re.I) or (said == "Clean" and p is not None and p >= .98):
-        said = None
+    if F["amp"] == "piezo" or (ACOUSTIC.search(stem) and (s is None or s[1] < .5)):
+        return "Acoustic", s, "piezo amp or name"
+    if src == "name" and said == "Clean" and s and s[1] >= .95:
+        said = None                                         # "clean" in the name, everything on ten
     if said:
-        return said, p, "name"
-    here = current if current in ("Clean", "Distortion", "Acoustic") else None
-    if p is None:
-        return here or "Unsorted", p, "plugin not mapped"
+        return said, s, src
+    if s is None:
+        return (current if current in ("Clean", "Crunch", "Distortion", "Acoustic") else "Unsorted"), s, "plugin not mapped"
     if F["amp_off"]:
-        dirt = any(q not in BOOSTS and v >= .3 for q, v in F["pedals"])
-        return ("Distortion" if dirt else "Clean"), p, "amp switched off"
-    guess = "Distortion" if p >= .5 else "Clean"
-    if .4 < p < .6:
-        return here or guess, p, "borderline"
-    return guess, p, "settings"
+        kinds = {PLUGINS[F["family"]]["drive_pedals"][p]["kind"] for p, a in F["pedals"].items() if a >= .3}
+        return ("Distortion" if kinds - {"boost"} else "Clean"), s, "amp switched off"
+    return level(s), s, "settings"
+
+
+def traits(F, model):
+    """Effects in use, with 'ambient' judged against what is normal for this plugin."""
+    t = set(F["traits"])
+    y = model["ambient"].get(F["family"])
+    for e in F["effects"]:
+        if y and e["kind"] == "reverb" and e["length"] and (e["mix"] or 0) >= y["mix"] and e["length"][0] >= y[e["length"][1]]:
+            t.add("ambient")
+    if t & {"shimmer", "freeze"}:
+        t.add("ambient")
+    return sorted(t)
 
 
 # ---------------------------------------------------------------- commands
@@ -316,16 +362,17 @@ def load_model():
 
 
 def cmd_analyze(root):
-    w = load_model()
+    m = load_model()
     with open("analysis.csv", "w", newline="", encoding="utf8") as fh:
         out = csv.writer(fh)
-        out.writerow(["file", "plugin", "amp", "gain", "pedals_on", "tags", "distortion_score", "category", "reason"])
+        out.writerow(["file", "plugin", "amp", "gain", "drive_pedals", "effects", "traits", "tags", "dirty", "high_gain", "category", "reason"])
         for p, stem, cur, F in presets(root):
-            cat, s, why = categorize(F, stem, w, cur)
-            s = None if s is None else round(s, 2)
-            out.writerow([os.path.relpath(p, root), F["type"], F["amp"], F["gain"], ";".join(f"{a}={b}" for a, b in F["pedals"]),
-                          ";".join(map(str, F["tags"])), s, cat, why])
-            print(f"{cat:28} {'' if s is None else s!s:5} {why:18} {stem}")
+            cat, s, why = categorize(F, stem, m, cur)
+            a, b = (round(s[0], 2), round(s[1], 2)) if s else (None, None)
+            tr = traits(F, m)
+            out.writerow([os.path.relpath(p, root), F["type"], F["amp"], F["gain"], ";".join(f"{k}={v:.2f}" for k, v in F["pedals"].items()),
+                          ";".join(e["name"] for e in F["effects"]), ";".join(tr), ";".join(map(str, F["tags"])), a, b, cat, why])
+            print(f"{cat:24} {why:16} {stem}  [{', '.join(tr)}]")
     print("wrote analysis.csv")
 
 
@@ -338,13 +385,13 @@ def _free(path):
 
 
 def cmd_sort(root, apply):
-    w, seen, moves = load_model(), {}, []
+    m, seen, moves = load_model(), {}, []
     for p, stem, cur, F in presets(root):
         if F["hash"] in seen:
             moves.append((p, None, "duplicate of " + seen[F["hash"]]))
             continue
         seen[F["hash"]] = stem
-        cat, _, why = categorize(F, stem, w, cur)
+        cat, _, why = categorize(F, stem, m, cur)
         if cat.lower() != cur.lower():
             moves.append((p, cat, why))
     aside = os.path.abspath(root).rstrip("\\/") + "_duplicates"
@@ -358,7 +405,7 @@ def cmd_sort(root, apply):
 
 
 def cmd_index(root):
-    w, rows = load_model(), []
+    m, rows = load_model(), []
     for r, dirs, fs in os.walk(root):
         dirs[:] = [d for d in dirs if d not in (".git", "tools", "docs")]
         for f in fs:
@@ -371,41 +418,95 @@ def cmd_index(root):
                 F = features(os.path.join(r, f))
             except (ValueError, IndexError, struct.error):
                 F = None
-            s = F and distortion_score(F, w)
+            s = F and scores(F, m)
             rows.append({"path": rel, "product": "/".join(parts[:k]), "category": parts[k],
                          "band": parts[k + 1] if parts[k] == "Bands" else "", "preset_name": (F and F["name"]) or stem,
                          "plugin_format": F["type"] if F else "unreadable", "amp_channel": (F and F["amp"]) or "",
                          "amp_gain": round(F["gain"], 2) if F and F["gain"] is not None else None,
-                         "distortion_score": None if s is None else round(s, 2)})
+                         "gain_level": level(s) if s else "", "dirty_score": round(s[0], 2) if s else None,
+                         "high_gain_score": round(s[1], 2) if s else None,
+                         "drive_pedals": sorted(F["pedals"]) if F else [],
+                         "effects": [e["name"] for e in F["effects"]] if F else [], "traits": traits(F, m) if F else []})
     rows.sort(key=lambda x: x["path"])
     with open(os.path.join(root, "presets_index.json"), "w", encoding="utf8", newline="\n") as fh:
         json.dump(rows, fh, indent=1, ensure_ascii=False)
     with open(os.path.join(root, "presets_index.csv"), "w", encoding="utf8", newline="") as fh:
         out = csv.DictWriter(fh, fieldnames=list(rows[0]))
         out.writeheader()
-        out.writerows(rows)
+        out.writerows({k: ";".join(v) if isinstance(v, list) else v for k, v in x.items()} for x in rows)
+    _browse(root, rows)
     print(len(rows), "presets indexed")
 
 
+def _browse(root, rows):
+    """docs/BROWSE_BY_EFFECT.md: the less common effects, and which presets really use them."""
+    common = {"reverb", "delay", "chorus", "doubler", "distortion", "spring reverb"}
+    by = collections.defaultdict(lambda: collections.defaultdict(list))
+    for r in rows:
+        for t in set(r["traits"]) - common:
+            by[t][r["product"]].append(r)
+    lines = ["# Browse by effect", "", "Generated by `python tools/neuraldsp_presets.py index .`. An effect is listed only if it is on and its "
+             "section is not bypassed. \"Ambient\" means more reverb than usual for that plugin.", ""]
+    for t in sorted(by):
+        lines += [f"## {t.capitalize()}", ""]
+        for prod in sorted(by[t]):
+            links = [f"[{r['path'].split('/')[-1][:-4]}](../{urllib.parse.quote(r['path'])})" for r in by[t][prod]]
+            lines += [f"**{prod}:** " + ", ".join(x.replace("|", "\\|") for x in links), ""]
+    os.makedirs(os.path.join(root, "docs"), exist_ok=True)
+    with open(os.path.join(root, "docs", "BROWSE_BY_EFFECT.md"), "w", encoding="utf8", newline="\n") as fh:
+        fh.write("\n".join(lines))
+
+
 def cmd_train(roots):
-    data, seen = [], set()
+    data, seen, reverbs = [], set(), collections.defaultdict(lambda: {"mix": [], "rel": [], "s": []})
     for root in roots:
         for _, stem, _, F in presets(root):
+            if not F["amp"] or F["hash"] in seen:
+                continue
+            seen.add(F["hash"])
+            for e in F["effects"]:
+                if e["kind"] == "reverb" and e["length"]:
+                    reverbs[F["family"]]["mix"].append(e["mix"])
+                    reverbs[F["family"]][e["length"][1]].append(e["length"][0])
             said, _ = label(F, stem)
-            if F["amp"] and said and F["hash"] not in seen:
-                seen.add(F["hash"])
+            said = said or ("Crunch" if SOME_GAIN.search(stem) else None)
+            if said:
                 key = " ".join(re.sub(r"[^a-z]+", " ", stem.lower()).split()[:2])     # keep a pack in one fold
-                data.append((int(hashlib.md5(key.encode()).hexdigest(), 16) % 10, inputs(F), said == "Distortion"))
-    if len(data) < 50:
+                data.append((int(hashlib.md5(key.encode()).hexdigest(), 16) % 10, inputs(F), said, F["family"]))
+    if len(data) < 100:
         sys.exit(f"only {len(data)} labelled presets found, not enough to train on")
-    right = 0
+
+    def both(rows):
+        return {"dirty": fit([(v, y != "Clean") for _, v, y, _ in rows]), "high_gain": fit([(v, y == "Distortion") for _, v, y, _ in rows])}
+
+    got = collections.Counter()
     for k in range(10):
-        w = fit([(v, y) for f, v, y in data if f != k])
-        right += sum((_sig(sum(w.get(a, 0) * b for a, b in v.items())) >= .5) == y for f, v, y in data if f == k)
-    print(f"{len(data)} labelled presets, held-out accuracy {100 * right / len(data):.1f}%")
-    with open(MODEL, "w", encoding="utf8") as fh:
-        json.dump({k: round(x, 4) for k, x in sorted(fit([(v, y) for _, v, y in data]).items())}, fh, indent=1)
-    print("wrote", MODEL)
+        m = both([d for d in data if d[0] != k])
+        for f, v, y, fam in data:
+            if f == k:
+                got[fam, y, level((_apply(m["dirty"], v), _apply(m["high_gain"], v)))] += 1
+    kinds = ("Clean", "Crunch", "Distortion")
+    print(f"{len(data)} labelled presets, 10-fold cross-validation\n")
+    print("| Plugin | Presets | Right level | Clean and high-gain mixed up | Crunch found | Crunch calls right |\n|---|---|---|---|---|---|")
+    for fam in ["all"] + sorted({f for f, _, _ in got}):
+        c = collections.Counter()
+        for (f, y, p), k in got.items():
+            if fam in ("all", f):
+                c[y, p] += k
+        total, real, called = sum(c.values()), sum(c["Crunch", p] for p in kinds), sum(c[y, "Crunch"] for y in kinds)
+        hit = c["Crunch", "Crunch"]
+        print(f"| {fam} | {total} | {100 * sum(c[k, k] for k in kinds) / total:.0f}% | {c['Clean', 'Distortion'] + c['Distortion', 'Clean']} "
+              f"| {hit} of {real} | {hit} of {called} |")
+
+    def q(v, p):
+        return sorted(v)[int(p * (len(v) - 1))] if v else 0
+
+    m = {k: {a: round(b, 4) for a, b in sorted(w.items())} for k, w in both(data).items()}
+    m["ambient"] = {f: {"mix": round(q(r["mix"], .5), 3), "rel": round(q(r["rel"], .6), 3), "s": round(min(q(r["s"], .6), 4), 2)}
+                    for f, r in sorted(reverbs.items())}
+    with open(MODEL, "w", encoding="utf8", newline="\n") as fh:
+        json.dump(m, fh, indent=1)
+    print("\nwrote", MODEL)
 
 
 if __name__ == "__main__":
