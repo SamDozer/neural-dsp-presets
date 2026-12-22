@@ -1,0 +1,394 @@
+[
+ [
+  "Alice in Chains",
+  "alice in chains|\\baic\\b"
+ ],
+ [
+  "Dream Theater",
+  "dream theater"
+ ],
+ [
+  "Periphery",
+  "periphery|satellites"
+ ],
+ [
+  "Meshuggah",
+  "meshuggah|^bleed\\b"
+ ],
+ [
+  "Linkin Park",
+  "linkin park"
+ ],
+ [
+  "Disturbed",
+  "disturbed"
+ ],
+ [
+  "Deftones",
+  "deftones"
+ ],
+ [
+  "Mastodon",
+  "mastodon"
+ ],
+ [
+  "Metallica",
+  "master of puppets|enter sandman|72 seasons"
+ ],
+ [
+  "Pantera - Dimebag",
+  "pantera|dimebag"
+ ],
+ [
+  "Van Halen",
+  "van halen|\\bevh\\b|eruption"
+ ],
+ [
+  "Pink Floyd",
+  "comfortably numb|gilmour"
+ ],
+ [
+  "SRV",
+  "\\bsrv\\b"
+ ],
+ [
+  "John Mayer",
+  "john mayer|mayer "
+ ],
+ [
+  "Foo Fighters",
+  "foo fighters"
+ ],
+ [
+  "Blink-182",
+  "blink ?182"
+ ],
+ [
+  "Rage Against the Machine",
+  "rage against|tom morello|killing in the name"
+ ],
+ [
+  "Red Hot Chili Peppers",
+  "rhcp"
+ ],
+ [
+  "Pearl Jam",
+  "pearl jam"
+ ],
+ [
+  "Dire Straits",
+  "dire straits"
+ ],
+ [
+  "Coheed and Cambria",
+  "coheed"
+ ],
+ [
+  "Incubus",
+  "incubus"
+ ],
+ [
+  "Devin Townsend",
+  "devin townsend"
+ ],
+ [
+  "Spiritbox",
+  "spiritbox"
+ ],
+ [
+  "Black Crowes",
+  "black crowes"
+ ],
+ [
+  "Third Eye Blind",
+  "third eye blind"
+ ],
+ [
+  "King Gnu",
+  "king gnu"
+ ],
+ [
+  "Rush",
+  "\\brush\\b|limelight"
+ ],
+ [
+  "Eric Johnson",
+  "eric johnson"
+ ],
+ [
+  "Gary Moore",
+  "gary moore"
+ ],
+ [
+  "Rory Gallagher",
+  "rory gallagher"
+ ],
+ [
+  "System of a Down - Serj",
+  "serj tankian|system of a down"
+ ],
+ [
+  "ERRA",
+  "\\berra\\b"
+ ],
+ [
+  "Currents",
+  "currents"
+ ],
+ [
+  "TesseracT",
+  "tesseract"
+ ],
+ [
+  "Trivium",
+  "trivium"
+ ],
+ [
+  "Sylosis",
+  "sylosis"
+ ],
+ [
+  "Within Destruction",
+  "within destruction"
+ ],
+ [
+  "Knocked Loose",
+  "knocked loose"
+ ],
+ [
+  "Mr Big",
+  "mr big"
+ ],
+ [
+  "Switchfoot",
+  "switchfoot"
+ ],
+ [
+  "Daft Punk",
+  "daft punk"
+ ],
+ [
+  "Joy Division",
+  "joydivision|joy division"
+ ],
+ [
+  "Blind Melon",
+  "blind melon"
+ ],
+ [
+  "Bring Me The Horizon",
+  "shadow moses"
+ ],
+ [
+  "Black Dahlia Murder",
+  "black dahlia"
+ ],
+ [
+  "Fall of Troy",
+  "fall of troy"
+ ],
+ [
+  "As Blood Runs Black",
+  "as blood runs black"
+ ],
+ [
+  "Elder Ozone",
+  "elder ozone"
+ ],
+ [
+  "Polyphia",
+  "polyphia"
+ ],
+ [
+  "Animals as Leaders",
+  "abasi"
+ ],
+ [
+  "Gojira",
+  "gojira"
+ ],
+ [
+  "Tool",
+  "\\btool\\b|\\bschism\\b|\\blateralus\\b"
+ ],
+ [
+  "Opeth",
+  "\\bopeth"
+ ],
+ [
+  "The Police",
+  "the police"
+ ],
+ [
+  "Led Zeppelin",
+  "led zeppelin"
+ ],
+ [
+  "Depeche Mode",
+  "depeche mode"
+ ],
+ [
+  "Duran Duran",
+  "duran duran"
+ ],
+ [
+  "INXS",
+  "\\binxs\\b"
+ ],
+ [
+  "The Knack",
+  "the knacks?\\b"
+ ],
+ [
+  "Maneskin",
+  "maneskin"
+ ],
+ [
+  "Phil Collins",
+  "phil collins"
+ ],
+ [
+  "The Weeknd",
+  "weeknd"
+ ],
+ [
+  "Pink Floyd",
+  "another brick"
+ ],
+ [
+  "Megadeth",
+  "tornado of souls"
+ ],
+ [
+  "Death",
+  "schuldiner|early death albums"
+ ],
+ [
+  "Be'lakor",
+  "be.lakor"
+ ],
+ [
+  "Limp Bizkit",
+  "^LB - take a look around"
+ ],
+ [
+  "Smashing Pumpkins",
+  "melon collie"
+ ],
+ [
+  "John Mayer",
+  "slow dancing in a burning room"
+ ],
+ [
+  "Van Halen",
+  "evhish|^unchained"
+ ],
+ [
+  "Steve Vai",
+  "for the love of god|^SV die to live"
+ ],
+ [
+  "Dire Straits",
+  "^sultans"
+ ],
+ [
+  "Metallica",
+  "unforgiven|^orion rhy"
+ ],
+ [
+  "Dream Theater",
+  "^metropolis rhythm|^paralyzed|^about to crash|^invisible monster|^night terror"
+ ],
+ [
+  "Twisted Sister",
+  "i wanna rock"
+ ],
+ [
+  "Social Distortion",
+  "^(zip_)?sociald"
+ ],
+ [
+  "Alexisonfire",
+  "^alex is on fire"
+ ],
+ [
+  "CKY",
+  "^cky"
+ ],
+ [
+  "Invent Animate",
+  "^invent animate"
+ ],
+ [
+  "Veil of Maya",
+  "^veilofmaya"
+ ],
+ [
+  "156 Silence",
+  "^156 silence"
+ ],
+ [
+  "Lorna Shore",
+  "^pain remains"
+ ],
+ [
+  "Linkin Park",
+  "^meteora"
+ ],
+ [
+  "Arch Echo",
+  "arch echo"
+ ],
+ [
+  "Intervals",
+  "^intervals?\\b"
+ ],
+ [
+  "Novelists",
+  "^novelists"
+ ],
+ [
+  "King Gizzard",
+  "king gizzard"
+ ],
+ [
+  "The 1975",
+  "the 1975"
+ ],
+ [
+  "Mk.gee",
+  "mk\\.?gee"
+ ],
+ [
+  "Polyphia",
+  "^playing god"
+ ],
+ [
+  "Tricot",
+  "^tricot"
+ ],
+ [
+  "TUYU",
+  "^tuyu"
+ ],
+ [
+  "Devin Townsend",
+  "ocean machine"
+ ],
+ [
+  "Marty Friedman",
+  "marty fr"
+ ],
+ [
+  "Eric Clapton",
+  "^clapton"
+ ],
+ [
+  "Andy Timmons",
+  "^timmons"
+ ],
+ [
+  "Nick Johnston",
+  "^nick johnston"
+ ]
+]

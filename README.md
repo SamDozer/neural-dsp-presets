@@ -1,6 +1,6 @@
 # Neural DSP Presets - Sorted (Archetype, Nolly X, Plini, Gojira X, Petrucci X, Misha, Fortin, Soldano & more)
 
-Free, de-duplicated **Neural DSP plugin presets** (~1,000) for **Archetype: Nolly X, Plini, Gojira X, John Petrucci X, Misha Mansoor X, Cory Wong X, Tim Henson X, Tosin Abasi, Mateus Asato X, John Mayer X, Rabea Massaad X, Fortin Nameless, Soldano SLO-100, Parallax, Darkglass Ultra, Mesa Boogie Mark IIC+**, sorted into **clean / distortion / acoustic / band tones** (Alice in Chains, Dream Theater, Tool, Periphery, Meshuggah, Metallica, Deftones, Mastodon...). Good for djent, prog metal, post-metal, sludge, metalcore, blues, funk, ambient and clean tones. Also includes **Python tools to parse the Neural DSP preset file format and classify tones automatically**, and a downloader for Neural DSP forum threads.
+Free, de-duplicated **Neural DSP plugin presets** (about 1,170) for **Archetype: Nolly X, Plini, Gojira X, John Petrucci X, Misha Mansoor X, Cory Wong X, Tim Henson X, Tosin Abasi, Mateus Asato X, John Mayer X, Rabea Massaad X, Fortin Nameless, Soldano SLO-100, Parallax, Darkglass Ultra, Mesa Boogie Mark IIC+**, sorted into **clean / distortion / acoustic / band tones** (Alice in Chains, Dream Theater, Tool, Periphery, Meshuggah, Metallica, Deftones, Mastodon...). Good for djent, prog metal, post-metal, sludge, metalcore, blues, funk, ambient and clean tones. Also includes **Python tools to parse the Neural DSP preset file format and classify tones automatically**, and a downloader for Neural DSP forum threads.
 
 Searchable index: [`presets_index.json`](presets_index.json) / [`presets_index.csv`](presets_index.csv) - how the tones are detected: [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md)
 
@@ -13,14 +13,17 @@ Each product has its own folder, sorted into:
 - `Clean/` – clean and low-gain tones
 - `Distortion/` – crunch, rhythm, lead and high-gain tones
 - `Acoustic/` – piezo / acoustic tones (where present)
-- `Bands/<band>/` – tones named after a band or song (Alice in Chains, Dream Theater, Tool, Periphery…)
-- `Special FX/` – synth / non-guitar sounds (Rabea only)
+- `Bands/<band>/` – tones named after a band or song, 93 folders so far (Alice in Chains, Dream Theater, Opeth, Tool, Pink Floyd…)
+- `Special FX/` – synth sounds and pitch-shift utilities (Rabea and Gojira)
+- `Unsorted/` – four presets from other plugins whose settings the tool cannot read
 
 `Other plugins/` holds presets for the non-Archetype plugins, sorted the same way.
 
 ## How the sorting works
 
-Preset files store the active amp channel, its gain, and which drive pedals are on, so tones were classified from the files themselves, with the preset name taking priority when it clearly says "clean", "metal", "djent" etc. Band folders come from names only. Expect a few mistakes.
+The tool reads which amp is active, its gain knob, and which drive pedals are on, then scores each preset from 0 (clean) to 1 (distorted). The author's own tags and clear words in the preset name ("clean", "djent") come first. Band folders come from names only.
+
+On presets it was not trained on, the score matches the author's label 91% of the time. Crunch counts as distortion, so expect some disagreement around edge-of-breakup tones. The score for each preset is in the index.
 
 ## Where they come from
 
@@ -38,11 +41,12 @@ Copy the `.xml` files into the plugin's `User` preset folder (e.g. `C:\ProgramDa
 
 | Tool | What it does |
 |---|---|
-| [`tools/neuraldsp_presets.py`](tools/neuraldsp_presets.py) | `analyze` / `sort` - reads the binary preset files, detects the active amp channel, gain, drive pedals and tags, classifies Clean/Distortion/Bands, removes duplicates |
+| [`tools/neuraldsp_presets.py`](tools/neuraldsp_presets.py) | `analyze`, `sort`, `index`, `train`: reads the binary preset files, scores them clean or distorted, sorts them into folders, sets duplicates aside, and can be retrained on your own library |
 | [`tools/download_presets.py`](tools/download_presets.py) | downloads all attachments and public Drive links from a Neural DSP forum (Discourse) thread |
 
 ```bash
 python tools/neuraldsp_presets.py analyze "Archetype Nolly X"
+python tools/neuraldsp_presets.py sort "Archetype Nolly X"      # dry run, add --apply to move files
 python tools/download_presets.py 31 nolly_presets
 ```
 
