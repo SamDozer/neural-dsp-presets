@@ -52,9 +52,10 @@ The first rule that applies wins:
 1. A band or song in the preset name: `Bands/<band>` (patterns in `tools/bands.json`).
 2. Rabea's synth mixed in at half or more, and pitch-shift utilities: `Special FX`.
 3. Petrucci's piezo amp, or "acoustic" or "nylon" in the name: `Acoustic`.
-4. The author's tags (`Clean`, `Crunch`, `Edge Of Breakup`, `High-Gain`), found in Misha Mansoor X and John Mayer X presets.
-5. Clear words in the name, such as "clean", "crunch" or "djent".
-6. The two scores.
+4. A correction made by ear.
+5. The author's tags (`Clean`, `Crunch`, `Edge Of Breakup`, `High-Gain`), found in Misha Mansoor X and John Mayer X presets.
+6. Clear words in the name, such as "clean", "crunch" or "djent".
+7. The two scores.
 
 Presets for plugins outside the table are sorted by name, or by hand.
 
@@ -102,7 +103,7 @@ Crunch is the hard one, since it is a matter of degree and of picking strength. 
 4. **Three levels.** Adding crunch makes the task harder, so the 81% above is not comparable with the 90.9%.
 5. **One entry per plugin.** Giving each pedal its own weight moved the three-way result only slightly, from 79.7% to 80.2% in a side-by-side test. Section bypass and units made a bigger difference to the effects than to the gain level.
 
-What did not help, or is still open: the labels are what authors wrote, and some are jokes or genre names. Plini has few labelled high-gain presets on its crunch amp, so some heavier Plini tones may be filed as Crunch. Nobody has listened to every preset. The next real step is to render a guitar track through each preset and measure the distortion, as [neuraldsp-preset-generator](https://github.com/YoavBZ/neuraldsp-preset-generator/blob/main/docs/clean-start-breakup-results.md) does for Morgan and Tone King.
+What did not help, or is still open: the labels are what authors wrote, and some are jokes or genre names. Plini has few labelled high-gain presets on its crunch amp, so some heavier Plini tones may be filed as Crunch. Nobody has listened to every preset. The next step is to measure the distortion itself through the plugins, as [neuraldsp-preset-generator](https://github.com/YoavBZ/neuraldsp-preset-generator/blob/main/docs/clean-start-breakup-results.md) does for Morgan and Tone King.
 
 ## Commands
 
@@ -135,6 +136,26 @@ The parsing was cross-checked with [headdirt/ndsp_preset_tool](https://github.co
 
 That tool can also edit presets, for example `ndsp_preset.py set preset.xml rhythmAmp.rhythmGain=0.55`. No preset here was edited.
 
-## Output levels vary a lot
+## Checks through the real plugins
 
-Reading the `outputGain` setting with ndsp_preset_tool across the collection (737 presets expose it): it ranges from -16.8 dB to +15.2 dB (median 0 dB), with 69 presets above +6 dB and 76 below -6 dB. Within a single product the spread is roughly 12-29 dB. Preset level also depends on gain, EQ and cab, so don't expect matched loudness - turn the plugin's output down if a preset is much louder than the rest. No preset in this repo was modified.
+Some things cannot be read from a file, so presets were also played through the plugins with [pedalboard](https://github.com/spotify/pedalboard), a Python plugin host. The test signal was 5.5 seconds of chords and single notes from [neuraldsp-preset-generator](https://github.com/YoavBZ/neuraldsp-preset-generator/tree/main/samples/riffs) (guitar recordings under CC BY 4.0; see its NOTICE).
+
+**Loading.** Matching presets set the plugin's knobs as saved. X presets in the original Gojira, Plini and Nolly plugins all produced the same default sound, so they do not load there. In the other direction, an original preset opened in Nolly X had its amp, gain and EQ converted.
+
+**Loudness.** 747 preset files were measured in LUFS, a scale for perceived loudness. The typical preset sits near -14, and the range runs from -46 to +14. Presets that appear in two folders were measured twice and agreed within 0.11 dB. The results are in `tools/loudness.json`, stored with the output knob at zero.
+
+**A trap worth knowing.** The first render after loading a preset can be silent or wrong, because the plugin loads cabinet files in the background. Render again until two results agree.
+
+Not measured: original presets for Cory Wong, Petrucci, Tim Henson, Rabea and Fortin Nameless, and X presets for Gojira and Plini, because the matching plugin was not installed. No preset in this repo was changed.
+
+## Corrections by ear
+
+69 presets are too close to call from their settings. On the search page, tick "Only presets that need your ears", play each one, and press what you hear. Then:
+
+```bash
+python tools/neuraldsp_presets.py correct corrections.json
+python tools/neuraldsp_presets.py sort "Archetype Nolly" --apply
+python tools/neuraldsp_presets.py index .
+```
+
+Corrections override the settings, are used the next time the model is trained, and stay attached if a preset is renamed or its output level changes.

@@ -17,6 +17,10 @@ Presets in this repo are community-made. Credit belongs to their authors; if you
 - https://github.com/Pupoff/FourBrain - Arduino MIDI controller for Archetype plugins (GPL-3.0).
 - https://github.com/mcomunita/gfx-classifier - neural network that recognises guitar effects and their settings from audio (BSD-3-Clause).
 
+## Recordings used for the loudness test (not included here)
+
+The riffs from neuraldsp-preset-generator are built from two guitar datasets, both CC BY 4.0: EGFxSet by Pedroza, Meza and Roman (https://zenodo.org/records/7044411) and Guitar-TECHS by Pedroza Villalobos, Taheri, Abreu, Corey and Roman (https://zenodo.org/records/14963133).
+
 ## Other free sources
 
 - "R.B." presets (Petrucci, Tim Henson) from Ralf's Bendrats' free download post: https://www.ralfsbendrats.com/post/some-neural-dsp-plugin-presets-you-can-download-for-free

@@ -1,10 +1,21 @@
 # Neural DSP Presets - Sorted (Archetype, Nolly X, Plini, Gojira X, Petrucci X, Misha, Fortin, Soldano & more)
 
-Free, de-duplicated **Neural DSP plugin presets** (about 1,170) for **Archetype: Nolly X, Plini, Gojira X, John Petrucci X, Misha Mansoor X, Cory Wong X, Tim Henson X, Tosin Abasi, Mateus Asato X, John Mayer X, Rabea Massaad X, Fortin Nameless, Soldano SLO-100, Parallax, Darkglass Ultra, Mesa Boogie Mark IIC+**, sorted into **clean / crunch / distortion / acoustic / band tones** (Alice in Chains, Dream Theater, Tool, Periphery, Meshuggah, Metallica, Deftones, Mastodon...). Good for djent, prog metal, post-metal, sludge, metalcore, blues, funk, ambient and clean tones. Also includes **Python tools to parse the Neural DSP preset file format and classify tones automatically**, and a downloader for Neural DSP forum threads.
+Free, de-duplicated **Neural DSP plugin presets** (1,128) for **Archetype: Nolly X, Plini, Gojira X, John Petrucci X, Misha Mansoor X, Cory Wong X, Tim Henson X, Tosin Abasi, Mateus Asato X, John Mayer X, Rabea Massaad X, Fortin Nameless, Soldano SLO-100, Parallax, Darkglass Ultra, Mesa Boogie Mark IIC+**, sorted into **clean / crunch / distortion / acoustic / band tones** (Alice in Chains, Dream Theater, Tool, Periphery, Meshuggah, Metallica, Deftones, Mastodon...). Good for djent, prog metal, post-metal, sludge, metalcore, blues, funk, ambient and clean tones. Also includes **Python tools to parse the Neural DSP preset file format and classify tones automatically**, and a downloader for Neural DSP forum threads.
+
+**Find a tone:** download the repo and open `index.html` in a browser. It searches by name, plugin, band, gain, effect and plugin version, and works offline.
 
 Searchable index: [`presets_index.json`](presets_index.json) / [`presets_index.csv`](presets_index.csv) - how the tones are detected: [`docs/HOW_IT_WORKS.md`](docs/HOW_IT_WORKS.md)
 
 A personal collection of Neural DSP plugin presets (Archetype series, Fortin, Soldano, Parallax, Darkglass, Mesa and more), de-duplicated and sorted so they are easy to browse.
+
+## Original or X
+
+Many Neural DSP plugins have an original version and a newer X version, which save presets differently.
+
+- X presets do not load in the original plugin. They are in folders ending in X, such as `Archetype Gojira X`.
+- Original presets do load in the X plugin, which converts them. This was checked in Nolly X and Petrucci X.
+
+The search page says which presets need the X version.
 
 ## Layout
 
@@ -40,11 +51,13 @@ Not affiliated with Neural DSP.
 
 Copy the `.xml` files into the plugin's `User` preset folder (e.g. `C:\ProgramData\Neural DSP\<plugin>\User`).
 
+Presets are shared exactly as their authors made them, so some are much louder than others. The search page shows the measured level of most of them. Some also name a cabinet file that only the author has; six are silent until you pick another cabinet.
+
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| [`tools/neuraldsp_presets.py`](tools/neuraldsp_presets.py) | `analyze`, `sort`, `index`, `train`: reads the binary preset files, scores them clean or distorted, sorts them into folders, sets duplicates aside, and can be retrained on your own library |
+| [`tools/neuraldsp_presets.py`](tools/neuraldsp_presets.py) | `analyze`, `sort`, `index`, `correct`, `train`: reads the binary preset files, scores them clean or distorted, sorts them into folders, sets duplicates aside, and can be retrained on your own library |
 | [`tools/download_presets.py`](tools/download_presets.py) | downloads all attachments and public Drive links from a Neural DSP forum (Discourse) thread |
 
 ```bash

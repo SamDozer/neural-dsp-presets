@@ -4,7 +4,8 @@
   python neuraldsp_presets.py analyze <folder>          print each preset's class, write analysis.csv
   python neuraldsp_presets.py sort <folder>             dry run
   python neuraldsp_presets.py sort <folder> --apply     move files, set duplicates aside
-  python neuraldsp_presets.py index <repo folder>       rebuild the index and docs/BROWSE_BY_EFFECT.md
+  python neuraldsp_presets.py index <repo folder>       rebuild the index, search page and BROWSE_BY_EFFECT.md
+  python neuraldsp_presets.py correct <corrections.json>  remember what you heard (from the search page)
   python neuraldsp_presets.py train <folder> [...]      refit the model on your own library
 
 How it decides is described in docs/HOW_IT_WORKS.md.
@@ -14,6 +15,21 @@ import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODEL = os.path.join(HERE, "model.json")
+CORRECTIONS = os.path.join(HERE, "corrections.json")       # preset id -> level, set by ear
+LOUDNESS = os.path.join(HERE, "loudness.json")             # preset id -> LUFS, measured through the plugin
+LEVELS = ("Clean", "Crunch", "Distortion")
+
+
+def _optional(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf8") as fh:
+        return json.load(fh)
+
+
+def preset_id(F):
+    """Stays the same when a preset is renamed, moved, or turned up or down."""
+    return F["id"]
 
 
 # ---------------------------------------------------------------- file format
@@ -95,6 +111,9 @@ FAMILY = {root: fam for fam, p in PLUGINS.items() for root in p["formats"]}
 IDENTITY = {"name", "isFavorite", "presetNameProp", "presetPathProp", "presetUIDProp", "editorSize", "version", "presetVersionProp"}
 
 
+OUTPUT = ("outputGain", "output_gain")
+
+
 def num(x):
     if isinstance(x, (bool, int, float)):
         return float(x)
@@ -133,7 +152,8 @@ def features(path):
     settings = sorted((k, str(v)) for k, v in kv.items() if k not in IDENTITY)
     root = tree["props"]
     F = dict(type=tree["type"], name=root.get("name") or root.get("presetNameProp"), tags=tags, kv=kv, off=off,
-             hash=hashlib.md5(repr(settings).encode()).hexdigest(), family=FAMILY.get(tree["type"]), amp=None, gain=None,
+             hash=hashlib.md5(repr(settings).encode()).hexdigest(),
+             id=hashlib.md5(repr([x for x in settings if x[0] not in OUTPUT]).encode()).hexdigest()[:12], family=FAMILY.get(tree["type"]), amp=None, gain=None,
              pedals={}, effects=[], traits=set())
     F["amp_off"] = state["amp_off"] or any(num(kv.get(k)) == 0 for k in ("ampsActive", "activeAmps", "activeAmpSection"))
     if not F["family"]:
@@ -304,6 +324,23 @@ def band_of(F, stem):
                 return b
 
 
+EARS = _optional(CORRECTIONS)
+
+
+def gain_level(F, stem, model):
+    """(level, needs listening). Your ears first, then the author's word, then the settings."""
+    if preset_id(F) in EARS:
+        return EARS[preset_id(F)], False
+    if F["amp_off"]:
+        return None, False
+    said, _ = label(F, stem)
+    s = scores(F, model)
+    if said or s is None:
+        return said, False
+    close = abs(s[0] - .5) < .1 or (s[0] > .5 and abs(s[1] - .5) < .1)
+    return level(s), close
+
+
 def categorize(F, stem, model, current=""):
     """Return (folder, scores, reason). `current` is the folder the preset is in now."""
     s = scores(F, model)
@@ -317,6 +354,8 @@ def categorize(F, stem, model, current=""):
     synth = next((e for e in F["effects"] if e["kind"] == "synth"), None)
     if synth and (synth["mix"] or 0) >= .5:
         return "Special FX", s, "synth"
+    if preset_id(F) in EARS:
+        return EARS[preset_id(F)], s, "corrected by ear"
     said, src = label(F, stem)
     if F["amp"] == "piezo" or (ACOUSTIC.search(stem) and (s is None or s[1] < .5)):
         return "Acoustic", s, "piezo amp or name"
@@ -404,8 +443,17 @@ def cmd_sort(root, apply):
     print(len(moves), "moved" if apply else "would move - add --apply to do it")
 
 
+def _loudness(F, table):
+    """loudness.json holds the level with the output knob at 0 dB; null means the preset came out silent."""
+    k = F and preset_id(F)
+    level_at_zero = table.get(k)
+    out = next((num(F["kv"][o]) for o in OUTPUT if o in F["kv"]), None) if F else None
+    return {"loudness_lufs": None if level_at_zero is None or out is None else round(level_at_zero + out, 1),
+            "silent_without_cabinet_file": k in table and level_at_zero is None}
+
+
 def cmd_index(root):
-    m, rows = load_model(), []
+    m, rows, loud = load_model(), [], _optional(LOUDNESS)
     for r, dirs, fs in os.walk(root):
         dirs[:] = [d for d in dirs if d not in (".git", "tools", "docs")]
         for f in fs:
@@ -419,11 +467,15 @@ def cmd_index(root):
             except (ValueError, IndexError, struct.error):
                 F = None
             s = F and scores(F, m)
-            rows.append({"path": rel, "product": "/".join(parts[:k]), "category": parts[k],
+            gain, listen = gain_level(F, stem, m) if F else (None, False)
+            rows.append({"id": preset_id(F) if F else "", "path": rel, "product": "/".join(parts[:k]), "category": parts[k],
                          "band": parts[k + 1] if parts[k] == "Bands" else "", "preset_name": (F and F["name"]) or stem,
                          "plugin_format": F["type"] if F else "unreadable", "amp_channel": (F and F["amp"]) or "",
                          "amp_gain": round(F["gain"], 2) if F and F["gain"] is not None else None,
-                         "gain_level": level(s) if s else "", "dirty_score": round(s[0], 2) if s else None,
+                         "gain_level": gain or "", "needs_listening": listen,
+                         # plugins that only ever had one version have nothing to warn about
+                         "needs": "x" if F and F["family"] and len(PLUGINS[F["family"]]["formats"]) > 1 and F["type"].lower().endswith("-x") else "any",
+                         **_loudness(F, loud), "dirty_score": round(s[0], 2) if s else None,
                          "high_gain_score": round(s[1], 2) if s else None,
                          "drive_pedals": sorted(F["pedals"]) if F else [],
                          "effects": [e["name"] for e in F["effects"]] if F else [], "traits": traits(F, m) if F else []})
@@ -435,6 +487,7 @@ def cmd_index(root):
         out.writeheader()
         out.writerows({k: ";".join(v) if isinstance(v, list) else v for k, v in x.items()} for x in rows)
     _browse(root, rows)
+    _search_page(root, rows)
     print(len(rows), "presets indexed")
 
 
@@ -457,6 +510,30 @@ def _browse(root, rows):
         fh.write("\n".join(lines))
 
 
+def _search_page(root, rows):
+    data = [{"id": r["id"], "name": r["path"].split("/")[-1][:-4], "inside": r["preset_name"], "path": r["path"], "plugin": r["product"].replace("Other plugins/", ""),
+             "band": r["band"], "gain": r["gain_level"], "fx": r["traits"], "needs": r["needs"], "listen": r["needs_listening"],
+             "lufs": r["loudness_lufs"], "silent": r["silent_without_cabinet_file"], "heavy": None if r["dirty_score"] is None else round(r["dirty_score"] + r["high_gain_score"], 2)}
+            for r in rows]
+    with open(os.path.join(HERE, "search_page.html"), encoding="utf8") as fh:
+        page = fh.read()
+    # "<" is escaped so a preset name can never end the script block
+    text = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    with open(os.path.join(root, "index.html"), "w", encoding="utf8", newline="\n") as fh:
+        fh.write(page.replace("/*DATA*/", text))
+
+
+def cmd_correct(path):
+    with open(path, encoding="utf8") as fh:
+        new = json.load(fh)
+    if not isinstance(new, dict) or not all(re.fullmatch(r"[0-9a-f]{12}", str(k)) and v in LEVELS for k, v in new.items()):
+        sys.exit("that is not a corrections file saved by the search page")
+    EARS.update(new)
+    with open(CORRECTIONS, "w", encoding="utf8", newline="\n") as fh:
+        json.dump(dict(sorted(EARS.items())), fh, indent=1)
+    print(len(new), "corrections added,", len(EARS), "in total. Run sort --apply and index to use them.")
+
+
 def cmd_train(roots):
     data, seen, reverbs = [], set(), collections.defaultdict(lambda: {"mix": [], "rel": [], "s": []})
     for root in roots:
@@ -468,7 +545,7 @@ def cmd_train(roots):
                 if e["kind"] == "reverb" and e["length"]:
                     reverbs[F["family"]]["mix"].append(e["mix"])
                     reverbs[F["family"]][e["length"][1]].append(e["length"][0])
-            said, _ = label(F, stem)
+            said = EARS.get(preset_id(F)) or label(F, stem)[0]
             said = said or ("Crunch" if SOME_GAIN.search(stem) else None)
             if said:
                 key = " ".join(re.sub(r"[^a-z]+", " ", stem.lower()).split()[:2])     # keep a pack in one fold
@@ -519,6 +596,8 @@ if __name__ == "__main__":
         cmd_sort(a[1], "--apply" in sys.argv)
     elif len(a) == 2 and a[0] == "index" and os.path.isdir(a[1]):
         cmd_index(a[1])
+    elif len(a) == 2 and a[0] == "correct" and os.path.isfile(a[1]):
+        cmd_correct(a[1])
     elif len(a) >= 2 and a[0] == "train" and all(map(os.path.isdir, a[1:])):
         cmd_train(a[1:])
     else:

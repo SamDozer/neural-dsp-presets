@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Neural DSP preset finder</title>
+<meta name="description" content="Search Neural DSP presets by plugin, band, gain level, effect and version.">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f5f2,#17181a);--panel:light-dark(#fff,#202225);--text:light-dark(#1d1e20,#eceae5);--dim:light-dark(#5b5d62,#a5a7ac);
+ --line:light-dark(#d9d7d0,#36393e);--accent:light-dark(#8a3a12,#f0a070);--on-accent:light-dark(#fff,#1a1009);
+ --clean:light-dark(#1f6a8c,#7cc4e4);--crunch:light-dark(#8a5a00,#e8b54a);--dist:light-dark(#a02c2c,#f08f8f)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,sans-serif;accent-color:var(--accent)}
+main{max-width:1100px;margin:auto;padding:20px 16px 64px}
+h1{font-size:1.5rem;margin:0 0 4px}p{margin:0 0 14px}.dim{color:var(--dim)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+label{display:grid;gap:4px;font-size:.85rem;color:var(--dim)}label.wide{grid-column:1/-1}
+input[type=search],select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;min-width:0;width:100%}
+label.check{display:flex;align-items:center;gap:8px;color:var(--text);font-size:.95rem}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;min-height:36px;cursor:pointer}
+button:hover{border-color:var(--accent)}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}.bar output{flex:1 1 200px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;padding:12px 4px;border-bottom:1px solid var(--line);align-items:center}
+.name{font-weight:600;color:var(--text);overflow-wrap:anywhere}.meta{font-size:.88rem;color:var(--dim);overflow-wrap:anywhere}
+.lv{font-weight:600}.Clean{color:var(--clean)}.Crunch{color:var(--crunch)}.Distortion{color:var(--dist)}
+.ear{display:flex;gap:6px}.ear button{padding:4px 9px;font-size:.85rem}
+@media(max-width:640px){li{grid-template-columns:1fr}.ear button{min-height:44px;flex:1}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Preset finder</h1>
+<p class="dim">Find a tone, then open it from the same folder in the plugin's preset menu.</p>
+<form id="f" role="search">
+ <label class="wide">Search names, bands and effects<input type="search" name="q" autocomplete="off" spellcheck="false"></label>
+ <label>Plugin<select name="plugin"></select></label>
+ <label>Gain<select name="gain"></select></label>
+ <label>Band or artist<select name="band"></select></label>
+ <label>Effect<select name="fx"></select></label>
+ <label>Works in<select name="needs"></select></label>
+ <label>Order<select name="sort"><option value="">Name</option><option value="gain">Clean to heavy</option><option value="loud">Quiet to loud</option></select></label>
+ <label class="check wide"><input type="checkbox" name="listen" value="1">Only presets that need your ears: too close to call from the settings</label>
+</form>
+<div class="bar"><output id="n" aria-live="polite"></output>
+ <button type="button" id="reset">Clear filters</button><button type="button" id="save" hidden>Save corrections</button></div>
+<p class="dim" id="hint" hidden>Play each preset and press what you hear. Your choices stay in this browser. "Save corrections" downloads a file; run <code>python tools/neuraldsp_presets.py correct corrections.json</code> to apply it.</p>
+<ul id="list"></ul>
+<div class="bar"><button type="button" id="more" hidden>Show more</button></div>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),f=$('f'),LV=['Clean','Crunch','Distortion'];
+let ear={};try{ear=JSON.parse(localStorage.getItem('ndsp-ear'))||{}}catch{}
+let shown=100,hits=[];
+const lv=r=>ear[r.id]||r.gain;
+const opts=(name,all,vals)=>{const s=f.elements[name];s.replaceChildren(new Option(all,''),...vals.map(v=>new Option(...[].concat(v))))};
+const uniq=k=>[...new Set(D.flatMap(r=>r[k]))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+opts('plugin','All plugins',uniq('plugin'));opts('gain','Any gain',LV);opts('band','Any band',uniq('band'));opts('fx','Any effect',uniq('fx'));
+opts('needs','Any version',[['Original or X','any'],['X version only','x']]);
+for(const[k,v]of new URLSearchParams(location.search)){const e=f.elements[k];if(e)e.type==='checkbox'?e.checked=true:e.value=v}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function row(r){
+  const li=el('li'),a=el('div'),n=el('a','name',r.name);n.href=r.path.split('/').map(encodeURIComponent).join('/');n.download='';
+  const m=el('div','meta');m.append(r.plugin+' · ',el('span','lv '+lv(r),lv(r)||'Gain not rated'));
+  const x=[r.inside.trim()!==r.name.trim()?`shows as “${r.inside.trim()}”`:'',r.band,r.fx.join(', '),r.needs==='x'?'needs the X version':'',r.silent?'silent unless you load a cabinet: it uses the author’s own file':'',r.lufs!=null?r.lufs.toFixed(0)+' LUFS':'',ear[r.id]?'your call':''].filter(Boolean);
+  if(x.length)m.append(' · '+x.join(' · '));
+  a.append(n,m,el('div','meta',r.path.split('/').slice(1,-1).join(' › ')));li.append(a);
+  if(r.id&&(f.elements.listen.checked||ear[r.id])){
+    const g=el('div','ear');g.setAttribute('role','group');g.setAttribute('aria-label','What do you hear in '+r.name+'?');
+    for(const v of LV){const b=el('button','',v);b.type='button';b.setAttribute('aria-pressed',ear[r.id]===v);
+      b.onclick=()=>{ear[r.id]===v?delete ear[r.id]:ear[r.id]=v;try{localStorage.setItem('ndsp-ear',JSON.stringify(ear))}catch{}
+        const k=row(r);li.replaceWith(k);k.querySelectorAll('.ear button')[LV.indexOf(v)]?.focus();tools()};g.append(b)}
+    li.append(g)}
+  return li}
+function tools(){const c=Object.keys(ear).length;$('save').hidden=!c;$('save').textContent=`Save corrections (${c})`;$('hint').hidden=!f.elements.listen.checked&&!c}
+function draw(){$('list').replaceChildren(...hits.slice(0,shown).map(row));$('more').hidden=hits.length<=shown;
+  $('n').textContent=hits.length?`${hits.length} preset${hits.length>1?'s':''}`:'No presets match. Try fewer filters.';tools()}
+function find(){
+  const v=Object.fromEntries(new FormData(f)),w=v.q.toLowerCase().split(/\s+/).filter(Boolean);
+  hits=D.filter(r=>(!v.plugin||r.plugin===v.plugin)&&(!v.gain||lv(r)===v.gain)&&(!v.band||r.band===v.band)&&(!v.fx||r.fx.includes(v.fx))&&(!v.needs||r.needs===v.needs)
+    &&(!v.listen||r.listen)&&w.every(t=>r.text.includes(t)));
+  const by={'':(a,b)=>a.name.localeCompare(b.name),gain:(a,b)=>(a.heavy??9)-(b.heavy??9),loud:(a,b)=>(a.lufs??99)-(b.lufs??99)};
+  hits.sort(by[v.sort]);shown=100;draw();
+  const u=new URLSearchParams(Object.entries(v).filter(([,x])=>x));try{history.replaceState(null,'',u.size?'?'+u:location.pathname)}catch{}}
+for(const r of D)r.text=[r.name,r.inside,r.plugin,r.band,...r.fx,r.gain,r.path].join(' ').toLowerCase();
+f.addEventListener('input',find);f.addEventListener('submit',e=>e.preventDefault());
+$('reset').onclick=()=>{f.reset();find();f.elements.q.focus()};$('more').onclick=()=>{shown+=200;draw()};
+$('save').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(ear,null,1)],{type:'application/json'}));a.download='corrections.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+find();
+</script>
+</body>
+</html>
